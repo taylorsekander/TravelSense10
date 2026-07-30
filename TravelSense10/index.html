@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>TravelSense &mdash; your personal travel advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --ink:#10282A; --paper:#FBF6EA; --paper-dim:#F1E7D2;
+    --gold:#E3A63E; --teal:#2C7A72; --text:#16302E; --line:#DDD0B4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:#0B1C1E;}
+  body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+  #root{min-height:100%;}
+  .shell{max-width:480px;margin:0 auto;min-height:100vh;background:var(--paper);position:relative;overflow-x:hidden}
+  .disp{font-family:'Fraunces',Georgia,serif}
+  .mono{font-family:'Space Mono',monospace}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;padding:0;color:inherit}
+  button:disabled{cursor:not-allowed;opacity:.45}
+  input,select{font-family:inherit;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);
+    font-size:15px;outline:none;background:#fff;color:var(--text)}
+  input:focus,select:focus{border-color:var(--teal)}
+  a{text-decoration:none}
+  .fld{display:block;margin-bottom:16px}
+  .fld span{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+    color:#5b6e6a;margin-bottom:6px}
+  .chip{padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:rgba(255,255,255,.7);
+    font-size:14px;font-weight:600;color:var(--text);transition:all .16s;display:inline-flex;align-items:center}
+  .chip:hover{background:#fff}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn{width:100%;padding:14px;border-radius:12px;background:var(--teal);color:#fff;font-weight:600;font-size:14px;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-gold{background:var(--gold);color:var(--ink);border-radius:999px;padding:15px 30px;font-weight:600;
+    font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:transform .18s}
+  .btn-gold:hover{transform:scale(1.04)}
+  .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#ccc3aa;border-radius:3px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .fadeUp{animation:fadeUp .4s ease-out both}
+  @keyframes pulseRing{0%{transform:scale(.92);opacity:.7}70%{transform:scale(1.38);opacity:0}100%{transform:scale(1.38);opacity:0}}
+  .ring{animation:pulseRing 1.8s cubic-bezier(.2,.6,.4,1) infinite}
+  .ring2{animation:pulseRing 1.8s cubic-bezier(.2,.6,.4,1) .6s infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .breathe{animation:breathe 3.4s ease-in-out infinite}
+  @keyframes barA{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  .bar{animation:barA .9s ease-in-out infinite;transform-origin:center}
+  @keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+  .tdot{animation:blink 1.2s infinite}
+  @keyframes spinS{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .spinS{animation:spinS 3s linear infinite}
+  @media (prefers-reduced-motion:reduce){.ring,.ring2,.breathe,.bar,.tdot,.spinS,.fadeUp{animation:none!important}}
+  #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;
+    background:#10282A;color:#B9C7C3;font-family:'Inter',system-ui,sans-serif;text-align:center;z-index:9999}
+  #boot .box{max-width:340px}
+  #boot h2{font-family:'Fraunces',serif;color:#FBF6EA;font-size:20px;margin:0 0 10px}
+  #boot p{font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  #boot code{font-family:'Space Mono',monospace;font-size:12px;color:#E3A63E;word-break:break-word}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<div id="boot"><div class="box">
+  <h2>Loading TravelSense</h2>
+  <p>Starting up. If this message stays, the React library could not be reached from this network.</p>
+</div></div>
+
+<script>
+  window.__tsError=function(title,detail){
+    var b=document.getElementById('boot');
+    if(!b) return;
+    b.style.display='flex';
+    b.innerHTML='<div class="box"><h2>'+title+'</h2><p>'+detail+'</p></div>';
+  };
+  window.addEventListener('error',function(e){
+    if(!window.__tsBooted){window.__tsError('Something failed to load','Error: <code>'+(e.message||'unknown')+'</code>');}
+  });
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin
+  onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin
+  onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);"></script>
+
+<script>
+"use strict";
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+/* ================= tokens ================= */
+const INK = "#10282A", PAPER = "#FBF6EA", PAPER_DIM = "#F1E7D2", GOLD = "#E3A63E", TEAL = "#2C7A72", TEXT = "#16302E", CORAL = "#C2542F", MUTED = "#5b6e6a", LINE = "#DDD0B4";
+const API_ENDPOINT = "/.netlify/functions/chat";
+const MODEL = "claude-sonnet-5";
+/* ================= icons ================= */
+const Ico = ({ d, size = 18, color = "currentColor", fill = "none", sw = 2 }) => (React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: fill, stroke: color, strokeWidth: sw, strokeLinecap: "round", strokeLinejoin: "round", style: { flexShrink: 0 } },
+    React.createElement("path", { d: d })));
+const P = {
+    arrowR: "M5 12h14M12 5l7 7-7 7", arrowL: "M19 12H5M12 19l-7-7 7-7",
+    mic: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3",
+    micOff: "M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6M19 10v2a7 7 0 0 1-.11 1.23M5 10v2a7 7 0 0 0 10.34 6.16M12 19v3M2 2l20 20",
+    vol: "M11 5 6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07",
+    volX: "M11 5 6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6",
+    compass: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z",
+    spark: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8",
+    plane: "M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2a1 1 0 0 0-.9 1.7l5.6 3.4-2.3 2.3H4l-1 1 3.5 1.5L8 19.5l1-1v-3.2l2.3-2.3 3.4 5.6a1 1 0 0 0 1.7-.9z",
+    hotel: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01",
+    car: "M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2M9 17h6",
+    cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+    users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+    shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+    star: "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z",
+    reset: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
+    alert: "M12 9v4M12 17v.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+    chevD: "M6 9l6 6 6-6", chevR: "M9 18l6-6-6-6",
+    chat: "M21 11.5a8.4 8.4 0 0 1-9 8.4 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z",
+    send: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z",
+    check: "M20 6 9 17l-5-5",
+    pin: "M12 22s7-6.4 7-12A7 7 0 0 0 5 10c0 5.6 7 12 7 12zM12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0",
+    sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+    fork: "M4 3v6a3 3 0 0 0 6 0V3M7 12v9M17 3c-1.7 0-3 1.8-3 4s1.3 4 3 4 3-1.8 3-4-1.3-4-3-4zM17 11v10",
+    bag: "M6 7h12l1 14H5L6 7zM9 7V5a3 3 0 0 1 6 0v2",
+    bulb: "M9 18h6M10 22h4M12 2a6 6 0 0 0-3.5 10.9c.5.4.8.9.9 1.5l.1.6h5l.1-.6c.1-.6.4-1.1.9-1.5A6 6 0 0 0 12 2z",
+    route: "M6 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15 8H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H8",
+    sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+    wallet: "M20 12V8H6a2 2 0 0 1 0-4h12v4M4 6v12a2 2 0 0 0 2 2h14v-4M18 12a2 2 0 0 0 0 4h4v-4h-4z",
+    clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+    home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+    ticket: "M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 6 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-6zM13 7v10",
+};
+/* ================= onboarding choices ================= */
+const INTERESTS = [["food", "Food & Dining", "🍜"], ["hiking", "Hiking", "🥾"], ["beaches", "Beaches", "🏖️"],
+    ["nightlife", "Nightlife", "🎉"], ["art", "Art & Museums", "🖼️"], ["wildlife", "Wildlife", "🦁"],
+    ["adventure", "Adventure Sports", "🪂"], ["wellness", "Wellness & Spas", "🧘"], ["roadtrips", "Road Trips", "🚐"],
+    ["photography", "Photography", "📸"], ["music", "Live Music", "🎶"], ["history", "History & Culture", "🏛️"],
+    ["shopping", "Shopping", "🛍️"], ["atv", "ATVs & Off-Roading", "🏍️"], ["water", "Water Sports", "🌊"],
+    ["camping", "Camping", "⛺"], ["wine", "Wine & Food Tours", "🍷"], ["winter", "Winter Sports", "❄️"],
+    ["golf", "Golf", "⛳"], ["diving", "Diving & Snorkeling", "🤿"]];
+const HIST_COUNTRIES = ["Mexico", "Canada", "United Kingdom", "France", "Italy", "Spain", "Portugal", "Greece", "Germany",
+    "Netherlands", "Ireland", "Switzerland", "Iceland", "Norway", "Croatia", "Japan", "South Korea", "Thailand", "Vietnam",
+    "Indonesia", "Philippines", "India", "China", "Australia", "New Zealand", "Costa Rica", "Panama", "Belize", "Brazil",
+    "Argentina", "Peru", "Chile", "Colombia", "Dominican Republic", "Jamaica", "Bahamas", "Puerto Rico", "Morocco",
+    "Egypt", "South Africa", "Kenya", "Turkey", "UAE", "Israel"];
+const HIST_STATES = ["Alaska", "Arizona", "California", "Colorado", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois",
+    "Louisiana", "Maine", "Massachusetts", "Michigan", "Montana", "Nevada", "New Mexico", "New York", "North Carolina",
+    "Oregon", "Pennsylvania", "South Carolina", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "Wyoming"];
+const HIST_CITIES = ["New York City", "Los Angeles", "Chicago", "Miami", "New Orleans", "Nashville", "Austin", "Denver",
+    "Seattle", "San Francisco", "San Diego", "Las Vegas", "Charleston", "Savannah", "Boston", "Washington DC", "Honolulu",
+    "Portland", "Phoenix", "Toronto", "Vancouver", "Mexico City", "Cancún", "London", "Paris", "Rome", "Barcelona", "Lisbon",
+    "Amsterdam", "Berlin", "Prague", "Dublin", "Tokyo", "Kyoto", "Seoul", "Bangkok", "Bali", "Singapore", "Sydney", "Dubai"];
+const US_STATES_ABBR = ["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA",
+    "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+    "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC"];
+/* ================= destinations =================
+   costIndex drives estimates. flight/hotel are per-person / per-night USD ranges. */
+const DESTINATIONS = [
+    { id: "asheville", name: "Asheville", country: "North Carolina, USA", code: "AVL", region: "domestic",
+        vibes: ["nature", "city"], tier: [1, 2], bestFor: ["solo", "couple", "friends"], hiddenGem: true,
+        tags: ["hiking", "food", "art", "music", "wine", "photography"],
+        tagline: "Mountain town with a serious art and food streak",
+        blurb: "Asheville blends Blue Ridge trailheads with a downtown packed with galleries, breweries, and farm-to-table kitchens.",
+        flight: [180, 340], hotelNight: [140, 260], dailyPP: 75, tripLength: "4–5 days", nights: 4,
+        bestMonths: "April–June and September–October",
+        weather: "Mild mountain climate. Summers in the high 70s°F, crisp autumns, occasional snow in winter. Fall foliage peaks mid-to-late October.",
+        transport: "A rental car is close to essential — the best trailheads and the Parkway are a 20–40 minute drive out of town. Downtown itself is walkable.",
+        attractions: [["Blue Ridge Parkway", "Overlooks and trailheads within 20 minutes of downtown"],
+            ["River Arts District", "Working studios in converted warehouses along the French Broad"],
+            ["Biltmore Estate", "America's largest private home, with gardens and a winery"],
+            ["Downtown brewery walk", "More breweries per capita than almost any US city"]],
+        itinerary: [["Arrive & downtown", "Settle in, walk the downtown loop, dinner on Biltmore Ave"],
+            ["Parkway day", "Morning hike at Craggy Gardens, afternoon overlooks, sunset at Mount Pisgah"],
+            ["Art & food", "River Arts District studios, lunch at the taco spots, brewery flight"],
+            ["Biltmore or waterfalls", "Estate and gardens, or chase the DuPont State Forest falls"]],
+        food: ["Farm-to-table tasting menus that punch far above the city's size", "Appalachian comfort cooking — biscuits, trout, sorghum", "A brewery scene that takes food as seriously as beer"],
+        packing: ["Layers — mountain mornings run 20° cooler", "Broken-in hiking shoes", "Rain shell for afternoon showers", "A nicer outfit for dinner downtown"],
+        tips: ["Book Parkway-adjacent hikes for early morning; lots fill by 10am", "Many restaurants hold back walk-in seats at the bar", "Fall weekends need reservations weeks out"],
+        gradient: ["#3E6B4F", "#7FA974"] },
+    { id: "charleston", name: "Charleston", country: "South Carolina, USA", code: "CHS", region: "domestic",
+        vibes: ["city", "beach"], tier: [2, 3], bestFor: ["couple", "friends", "family"], hiddenGem: false,
+        tags: ["food", "history", "beaches", "art", "photography", "shopping"],
+        tagline: "Cobblestone charm minutes from the coast",
+        blurb: "Charleston pairs horse-drawn-carriage history with a James Beard-caliber food scene and easy beach days on nearby islands.",
+        flight: [200, 380], hotelNight: [200, 400], dailyPP: 110, tripLength: "4–5 days", nights: 4,
+        bestMonths: "March–May and October–November",
+        weather: "Humid subtropical. Spring and fall are ideal. July–August is hot and sticky with afternoon thunderstorms; hurricane season runs through November.",
+        transport: "The historic peninsula is entirely walkable. Rent a car only for beach days on Folly, Sullivan's, or Kiawah.",
+        attractions: [["Historic district", "Rainbow Row, the Battery, and side streets worth getting lost in"],
+            ["Folly Beach", "A 20-minute drive to a genuinely laid-back surf beach"],
+            ["Charleston City Market", "Sweetgrass baskets and local makers under the old sheds"],
+            ["Plantation & garden tours", "Magnolia and Middleton Place, with honest historical framing"]],
+        itinerary: [["Arrive & the Battery", "Sunset walk along the waterfront, dinner in the French Quarter"],
+            ["History day", "Guided walking tour, City Market, rooftop drinks"],
+            ["Beach day", "Folly Beach morning, seafood shack lunch, easy evening"],
+            ["Food deep-dive", "Cooking class or food tour, splurge dinner to close it out"]],
+        food: ["Lowcountry classics — shrimp and grits, she-crab soup", "One of the strongest fine-dining scenes per capita in the US", "Oyster roasts in cooler months"],
+        packing: ["Breathable fabrics — humidity is the real story", "Comfortable walking shoes for cobblestones", "Sun hat and reef-safe sunscreen", "Smart-casual outfit; several rooms have a dress code"],
+        tips: ["Book marquee restaurants 30+ days out", "Carriage tours are assigned routes by lottery — no route is a bad one", "Street parking downtown is metered and strictly enforced"],
+        gradient: ["#8C5E3C", "#D9A066"] },
+    { id: "sedona", name: "Sedona", country: "Arizona, USA", code: "SDX", region: "domestic",
+        vibes: ["nature"], tier: [2, 3], bestFor: ["solo", "couple"], hiddenGem: false,
+        tags: ["hiking", "wellness", "photography", "atv", "adventure"],
+        tagline: "Red rock canyons built for slowing down",
+        blurb: "Sedona's red-rock trails and canyon-view resorts make it one of the easiest places in the country to actually disconnect.",
+        flight: [220, 420], hotelNight: [220, 480], dailyPP: 100, tripLength: "4–5 days", nights: 4,
+        bestMonths: "March–May and September–November",
+        weather: "High desert at 4,300 ft. Summer highs push 100°F but evenings cool sharply. Winter days are crisp and clear with occasional dusting of snow on the rocks.",
+        transport: "Rent a car. Trailhead lots are spread across the area and shuttles only serve the busiest ones on weekends.",
+        attractions: [["Cathedral Rock", "Short, steep, and the most photographed view in Arizona"],
+            ["Pink Jeep off-road tour", "Guided routes onto terrain rentals can't legally reach"],
+            ["Chapel of the Holy Cross", "Modernist chapel built directly into the rock"],
+            ["Oak Creek Canyon", "Swimming holes and a scenic drive toward Flagstaff"]],
+        itinerary: [["Arrive & sunset", "Airport Mesa for the classic first-night view"],
+            ["Big hike", "Cathedral Rock at sunrise, Devil's Bridge in the cooler afternoon"],
+            ["Off-road & spa", "Morning Jeep tour, afternoon at a canyon-view spa"],
+            ["Oak Creek", "Slide Rock, the canyon drive, easy last dinner in Uptown"]],
+        food: ["Southwestern plates with genuine regional character", "Resort dining with canyon views worth the markup", "Strong wellness-forward and vegetarian options"],
+        packing: ["Trail shoes with real grip — slickrock is slick", "Sun hat, sunglasses, high-SPF sunscreen", "Refillable water bottles, more than you think", "A warm layer for evenings, even in summer"],
+        tips: ["Start hikes by 7am in summer; midday heat is genuinely dangerous", "Red Rock Pass required for many trailhead lots", "Devil's Bridge lot fills before sunrise — park at Dry Creek and walk in"],
+        gradient: ["#B5563C", "#E8A46B"] },
+    { id: "austin", name: "Austin", country: "Texas, USA", code: "AUS", region: "domestic",
+        vibes: ["city"], tier: [1, 2], bestFor: ["solo", "friends", "couple"], hiddenGem: false,
+        tags: ["music", "food", "nightlife", "water", "shopping"],
+        tagline: "Live music, food trucks, and zero pretense",
+        blurb: "Austin runs on live music venues, legendary food trucks, and a lake right in the middle of the city for the mornings after.",
+        flight: [160, 320], hotelNight: [170, 340], dailyPP: 90, tripLength: "3–4 days", nights: 3,
+        bestMonths: "March–April and October–November",
+        weather: "Hot. Summer routinely clears 100°F; spring and fall are the sweet spots. Winters are mild and comfortable.",
+        transport: "Rideshare covers most of the city. A car helps for Hill Country day trips but downtown parking is a hassle.",
+        attractions: [["Rainey Street & 6th", "Bungalow bars and the live music strip"],
+            ["Barton Springs Pool", "Spring-fed and 68°F all year"],
+            ["Franklin / Terry Black's", "Central Texas barbecue worth the queue"],
+            ["Lady Bird Lake trail", "10-mile loop right through downtown"]],
+        itinerary: [["Arrive & Rainey", "Food truck dinner, bar hop, late live set"],
+            ["Barbecue & springs", "Early barbecue queue, Barton Springs swim, South Congress shopping"],
+            ["Music day", "Record stores, an early show, then the 6th Street crawl"],
+            ["Hill Country", "Drive out for wineries and a swimming hole before your flight"]],
+        food: ["Central Texas barbecue — brisket is the benchmark", "Breakfast tacos as a genuine institution", "A food truck scene that spans far beyond Tex-Mex"],
+        packing: ["Lightweight clothes and a swimsuit", "Boots or sneakers you can stand in for hours", "Sunscreen — the sun is stronger than it feels", "Earplugs if you're doing multiple live shows"],
+        tips: ["Franklin's line forms before it opens; Terry Black's is nearly as good with less wait", "Avoid SXSW and ACL weeks unless that's the trip", "Barton Springs is cheapest and quietest before 8am"],
+        gradient: ["#2C4A6B", "#5C86AD"] },
+    { id: "maui", name: "Maui", country: "Hawaii, USA", code: "OGG", region: "domestic",
+        vibes: ["beach", "nature"], tier: [3, 4], bestFor: ["couple", "family"], hiddenGem: false,
+        tags: ["beaches", "diving", "hiking", "wellness", "photography", "water"],
+        tagline: "The beach trip other beach trips get compared to",
+        blurb: "Maui delivers on the postcard — volcanic coastline, the Road to Hana, and resorts built to make you forget your inbox exists.",
+        flight: [500, 950], hotelNight: [320, 700], dailyPP: 150, tripLength: "7 days", nights: 7,
+        bestMonths: "April–May and September–October",
+        weather: "Warm year-round, low 80s°F. Wetter November–March. Whale season runs December–April along the west coast.",
+        transport: "Rent a car and book it early — supply is genuinely tight and prices spike close in.",
+        attractions: [["Road to Hana", "Waterfalls, bamboo forest, and black-sand beach in one long day"],
+            ["Haleakalā sunrise", "10,000 ft above the clouds; reservations required"],
+            ["Molokini snorkel", "Half-day boat to a submerged crater rim"],
+            ["Ka'anapali & Wailea", "The resort beaches, both genuinely excellent"]],
+        itinerary: [["Arrive & west side", "Settle in, Ka'anapali sunset, easy first dinner"],
+            ["Snorkel day", "Morning Molokini boat, afternoon beach recovery"],
+            ["Road to Hana", "Leave by 7am, take all day, don't rush the return"],
+            ["Haleakalā", "Pre-dawn summit for sunrise, nap, upcountry lunch"],
+            ["Beach & spa", "Deliberately unstructured — this is the point"],
+            ["South shore", "Wailea beaches, Makena, sunset luau if that appeals"],
+            ["Slow exit", "Last swim, farmers market, airport"]],
+        food: ["Poke done properly, from grocery counters as much as restaurants", "Plate lunch — the real local staple", "Resort fine dining and a strong farm-to-table upcountry scene"],
+        packing: ["Reef-safe sunscreen — required by law here", "Rash guard for long snorkel sessions", "A warm layer for Haleakalā; it can hit 40°F at the summit", "Water shoes for rocky entries"],
+        tips: ["Haleakalā sunrise needs a reservation booked 60 days ahead", "Book the rental car before flights if your dates are firm", "Start Hana early and treat it as the whole day, not a half-day"],
+        gradient: ["#1F6F6B", "#5EC2B8"] },
+    { id: "obx", name: "Outer Banks", country: "North Carolina, USA", code: "OBX", region: "domestic",
+        vibes: ["beach"], tier: [1, 2], bestFor: ["family", "friends"], hiddenGem: true,
+        tags: ["beaches", "water", "camping", "wildlife", "photography", "golf"],
+        tagline: "Laid-back barrier-island beach time",
+        blurb: "The Outer Banks trades resort polish for wide-open dunes, wild horses, and rented beach houses instead of high-rises.",
+        flight: [180, 340], hotelNight: [160, 320], dailyPP: 70, tripLength: "5–7 days", nights: 6,
+        bestMonths: "June and September",
+        weather: "Warm summers in the mid-80s°F with steady ocean breeze. September stays swimmable with far fewer people. Hurricane risk August–October.",
+        transport: "Car required — the islands run 100+ miles end to end and there's no transit to speak of.",
+        attractions: [["Corolla wild horses", "4x4 tours onto the northern beaches"],
+            ["Cape Hatteras Lighthouse", "Climbable, with the best view on the islands"],
+            ["Jockey's Ridge", "Largest active sand dune on the Atlantic coast"],
+            ["Wright Brothers Memorial", "Kill Devil Hills, where it actually happened"]],
+        itinerary: [["Arrive & settle", "Grocery run, unpack the house, first beach walk"],
+            ["Pure beach day", "Deliberately nothing scheduled"],
+            ["Wild horses", "Morning 4x4 tour north, seafood lunch in Duck"],
+            ["Hatteras", "Lighthouse climb, drive the length of the island"],
+            ["Water day", "Kayak the sound side or take a surf lesson"],
+            ["Dunes & town", "Jockey's Ridge at sunset, last big dinner"]],
+        food: ["Fresh-off-the-boat seafood markets — cook it at the house", "Carolina barbecue and hush puppies", "Very casual; almost nothing requires a reservation"],
+        packing: ["Beach gear for the whole group — rentals add up fast", "Bug spray for sound-side evenings", "Groceries or a first-night plan; stores thin out south of Nags Head", "Layers for breezy evenings"],
+        tips: ["Rentals run Saturday-to-Saturday and book months ahead", "September is the local secret — warm water, empty beaches", "Fill the tank before heading to Hatteras; stations get sparse"],
+        gradient: ["#3A7CA5", "#A9D6E5"] },
+    { id: "glacier", name: "Glacier National Park", country: "Montana, USA", code: "FCA", region: "domestic",
+        vibes: ["nature"], tier: [2, 3], bestFor: ["couple", "friends", "family"], hiddenGem: true,
+        tags: ["hiking", "camping", "wildlife", "photography", "adventure"],
+        tagline: "Genuinely rugged wilderness, no exaggeration",
+        blurb: "Glacier is glacier-carved lakes and alpine passes without the crowds of the more famous parks — bring hiking boots, not heels.",
+        flight: [260, 520], hotelNight: [180, 380], dailyPP: 80, tripLength: "5–6 days", nights: 5,
+        bestMonths: "Late June–September",
+        weather: "Short alpine summer. Going-to-the-Sun Road typically fully opens late June and closes with the first heavy snow in October. Nights are cold even in July.",
+        transport: "Car essential. Vehicle reservations are required for some corridors in peak season — check before you book flights.",
+        attractions: [["Going-to-the-Sun Road", "One of the great alpine drives anywhere"],
+            ["Lake McDonald", "Kayaks and the famous colored stones"],
+            ["Highline Trail", "Cliff-edge traverse from Logan Pass"],
+            ["Many Glacier", "The quieter, arguably more beautiful side"]],
+        itinerary: [["Arrive & Lake McDonald", "Easy shoreline evening, early night"],
+            ["Going-to-the-Sun", "Drive the full road, stop constantly, Logan Pass"],
+            ["Highline hike", "Full day on the park's signature trail"],
+            ["Many Glacier", "Grinnell Glacier or a boat-assisted shorter route"],
+            ["Slow day", "Whitefish town, brewery, or a low-elevation trail"]],
+        food: ["Simple mountain-town cooking — huckleberry everything", "Bison and trout done well in Whitefish", "Plan on packing lunches; in-park options are thin"],
+        packing: ["Real hiking boots, already broken in", "Bear spray — buy or rent locally, you can't fly with it", "Layers including a warm hat, even in July", "Headlamp for pre-dawn trailhead starts"],
+        tips: ["Check vehicle reservation requirements the week you book", "Lodges inside the park sell out 12+ months ahead", "Wildlife is genuinely wild — keep distance and make noise on trails"],
+        gradient: ["#2E4A3D", "#6E9E82"] },
+    { id: "neworleans", name: "New Orleans", country: "Louisiana, USA", code: "MSY", region: "domestic",
+        vibes: ["city"], tier: [1, 2], bestFor: ["friends", "solo", "couple"], hiddenGem: false,
+        tags: ["music", "food", "nightlife", "history", "art"],
+        tagline: "Music, food, and culture on every block",
+        blurb: "New Orleans is live jazz spilling out of doorways, beignets at 2am, and a food scene that treats every meal like an event.",
+        flight: [170, 330], hotelNight: [150, 320], dailyPP: 95, tripLength: "3–4 days", nights: 3,
+        bestMonths: "February–May and October–November",
+        weather: "Subtropical and humid. Summers are hot with daily afternoon storms. Spring and late autumn are the comfortable windows.",
+        transport: "Walkable in the Quarter and Marigny; the streetcar covers St. Charles and Canal. No car needed.",
+        attractions: [["Frenchmen Street", "Where locals actually go for live music"],
+            ["French Quarter", "Early morning, before the crowds, is the real version"],
+            ["Garden District", "Streetcar out, mansions and Lafayette Cemetery"],
+            ["Preservation Hall", "Acoustic traditional jazz in a tiny room"]],
+        itinerary: [["Arrive & Frenchmen", "Dinner in the Marigny, then club-hop the street"],
+            ["Quarter & food", "Early Quarter walk, beignets, a proper long lunch"],
+            ["Garden District", "Streetcar, mansions, cemetery tour, uptown dinner"],
+            ["Last taste", "Brunch with a jazz trio, Magazine Street on the way out"]],
+        food: ["Creole and Cajun institutions running for generations", "Po'boys, gumbo, and char-grilled oysters", "Cocktail history — the Sazerac was invented here"],
+        packing: ["Comfortable shoes; you'll walk more than expected", "Light, breathable layers for humidity", "A nicer outfit — several classic rooms enforce a code", "Small bag for hands-free music nights"],
+        tips: ["Bourbon Street is the tourist version; Frenchmen is the real one", "Book landmark restaurants well ahead, especially for weekend dinner", "Skip peak Mardi Gras unless that specifically is the trip"],
+        gradient: ["#5B2E5C", "#A45B9E"] },
+    { id: "sandiego", name: "San Diego", country: "California, USA", code: "SAN", region: "domestic",
+        vibes: ["city", "beach"], tier: [2, 3], bestFor: ["family", "couple", "friends"], hiddenGem: false,
+        tags: ["beaches", "food", "water", "wildlife", "golf", "diving"],
+        tagline: "Near-perfect weather, beach and city in one trip",
+        blurb: "San Diego gives you surf towns, a walkable downtown, and 70-degree days almost year-round — an easy yes for mixed groups.",
+        flight: [220, 440], hotelNight: [210, 420], dailyPP: 110, tripLength: "5 days", nights: 5,
+        bestMonths: "March–May and September–November",
+        weather: "Mild all year, typically 65–78°F. May and June bring coastal overcast mornings that burn off by midday.",
+        transport: "A car makes the coastal spread much easier, though downtown and the beach towns are individually walkable.",
+        attractions: [["La Jolla Cove", "Sea lions, kayaking, and the best snorkeling in the county"],
+            ["Balboa Park", "Museums, gardens, and the zoo in one enormous park"],
+            ["Sunset Cliffs", "Exactly what the name promises"],
+            ["Coronado", "Ferry across to a wide, calm family beach"]],
+        itinerary: [["Arrive & Gaslamp", "Downtown dinner, easy first evening"],
+            ["Balboa Park", "Museums and the zoo, then Little Italy for dinner"],
+            ["La Jolla", "Kayak the caves, snorkel the cove, sunset at the cliffs"],
+            ["North County", "Encinitas and Del Mar surf towns, taco crawl"],
+            ["Coronado", "Ferry over, beach morning, relaxed last night"]],
+        food: ["Baja-style fish tacos, genuinely excellent and cheap", "One of the strongest craft beer scenes in the country", "Serious Mexican food across the whole city, not just tourist areas"],
+        packing: ["Layers — coastal evenings cool off fast", "Swimsuit and a light wetsuit top if you're sensitive to cold water", "Walking shoes for Balboa Park", "Sunscreen year-round"],
+        tips: ["June gloom is real; mornings are grey through midday", "The zoo and Safari Park are separate; pick one unless you have a week", "Free street parking near beaches disappears by 9am on weekends"],
+        gradient: ["#1B5E7A", "#5FA8C9"] },
+    { id: "lisbon", name: "Lisbon", country: "Portugal", code: "LIS", region: "international",
+        vibes: ["city"], tier: [2, 2], bestFor: ["solo", "couple", "friends"], hiddenGem: true,
+        tags: ["food", "history", "art", "nightlife", "wine", "photography"],
+        tagline: "Tiled streets, big views, and Europe's best value",
+        blurb: "Lisbon's hills, tiled facades, and tiny tascas serving remarkable seafood make it one of Europe's strongest value city trips.",
+        flight: [520, 900], hotelNight: [130, 260], dailyPP: 85, tripLength: "5–6 days", nights: 5,
+        bestMonths: "March–May and September–October",
+        weather: "Mediterranean. Warm dry summers in the high 80s°F, mild wet winters. Spring and autumn are close to ideal.",
+        transport: "Metro, trams, and walking cover the city. No car until you head out to Sintra or the coast.",
+        attractions: [["Alfama", "Oldest quarter, best wandered without a plan"],
+            ["Tram 28", "The classic route; go early or standing-room only"],
+            ["Time Out Market", "Dozens of Lisbon's best kitchens under one roof"],
+            ["Sintra", "Day trip to hillside palaces 40 minutes by train"]],
+        itinerary: [["Arrive & Bairro Alto", "Settle in, sunset miradouro, late dinner"],
+            ["Alfama & castle", "Morning in the old quarter, São Jorge, fado in the evening"],
+            ["Belém & market", "Pastéis de Belém, the tower, Time Out Market dinner"],
+            ["Sintra", "Early train, Pena Palace and Quinta da Regaleira"],
+            ["Coast or LX", "Cascais beach day or the LX Factory design district"]],
+        food: ["Seafood at prices that feel like a mistake — grilled sardines, bacalhau", "Pastéis de nata, ideally still warm", "Portuguese wine is dramatically underpriced abroad"],
+        packing: ["Shoes with grip — the tiled hills are slippery when wet", "Layers for cool evenings by the water", "Light rain jacket outside high summer", "A day bag that closes securely for crowded trams"],
+        tips: ["Tram 28 before 9am or you'll spend the ride in an armpit", "Book Pena Palace timed entry online; the queue is brutal", "Lunch menus are half the price of the same dish at dinner"],
+        gradient: ["#C9645A", "#E8B04A"] },
+    { id: "bali", name: "Bali", country: "Indonesia", code: "DPS", region: "international",
+        vibes: ["beach", "nature"], tier: [2, 3], bestFor: ["solo", "couple", "friends"], hiddenGem: false,
+        tags: ["beaches", "wellness", "adventure", "water", "photography", "diving", "food"],
+        tagline: "Rice terraces, surf breaks, and wellness culture",
+        blurb: "Bali covers jungle waterfalls, rice-terrace mornings, and surf towns, with wellness retreats for whenever you need a reset.",
+        flight: [900, 1600], hotelNight: [90, 280], dailyPP: 60, tripLength: "10–12 days", nights: 10,
+        bestMonths: "April–June and September",
+        weather: "Tropical, warm year-round. Dry season April–October is the window; January–February is the heaviest rain.",
+        transport: "Private driver by the day is inexpensive and the standard approach. Scooters are common but genuinely risky.",
+        attractions: [["Ubud rice terraces", "Tegallalang at sunrise, before the tour buses"],
+            ["Uluwatu", "Cliff temple, sunset kecak dance, world-class surf below"],
+            ["Sekumpul waterfalls", "The north's best, and a real hike to reach"],
+            ["Nusa Penida", "Day boat to the dramatic cliff beaches"]],
+        itinerary: [["Arrive Canggu", "Adjust to the time zone, beach club sunset"],
+            ["Surf & cafés", "Lesson in the morning, Canggu café scene after"],
+            ["Move to Ubud", "Rice terraces, monkey forest, jungle dinner"],
+            ["Waterfalls", "Full day north with a driver"],
+            ["Wellness day", "Spa, yoga, deliberately nothing scheduled"],
+            ["Nusa Penida", "Early boat, Kelingking, snorkel with mantas"],
+            ["Uluwatu", "Move south, cliff temple, sunset ceremony"],
+            ["Surf or dive", "Whichever you liked more"],
+            ["Slow day", "Beach, massage, market shopping"],
+            ["Exit", "Last swim, late flight out"]],
+        food: ["Warungs serving nasi campur for a couple of dollars", "Ubud's health-food scene is genuinely excellent", "Babi guling and satay for the traditional side"],
+        packing: ["Reef-safe sunscreen and a rash guard", "Sarong for temple entry — required at most sites", "Mosquito repellent with DEET", "Motion sickness tablets for the Penida crossing"],
+        tips: ["Traffic is severe; budget double the time Maps suggests", "Agree the driver's day rate up front, not per stop", "Bring cash for warungs and temple donations"],
+        gradient: ["#2E7D6B", "#7FC9A8"] },
+    { id: "banff", name: "Banff", country: "Canada", code: "YYC", region: "international",
+        vibes: ["nature"], tier: [3, 3], bestFor: ["couple", "friends", "family"], hiddenGem: false,
+        tags: ["hiking", "photography", "winter", "camping", "wildlife", "wellness"],
+        tagline: "Turquoise lakes ringed by the Rockies",
+        blurb: "Banff's glacier-fed lakes and jagged peaks make it one of the most photogenic mountain trips on the continent.",
+        flight: [320, 620], hotelNight: [260, 520], dailyPP: 105, tripLength: "6 days", nights: 6,
+        bestMonths: "June–September for hiking, January–March for ski",
+        weather: "Alpine. Summer days in the 70s°F with cold nights. Winter is properly cold, often below 0°F, with reliable deep snow.",
+        transport: "Rent a car, though shuttles now serve Lake Louise and Moraine in peak season because parking fills before dawn.",
+        attractions: [["Lake Louise", "Canoe the turquoise water below Victoria Glacier"],
+            ["Moraine Lake", "Shuttle-only access; worth the early alarm"],
+            ["Icefields Parkway", "230km of near-continuous mountain spectacle"],
+            ["Banff Upper Hot Springs", "Mineral soak with a mountain view"]],
+        itinerary: [["Arrive Banff", "Town stroll, gondola up Sulphur Mountain"],
+            ["Lake Louise", "Early shuttle, canoe, Plain of Six Glaciers hike"],
+            ["Moraine & valley", "Pre-dawn shuttle, Larch Valley if it's autumn"],
+            ["Icefields Parkway", "Full-day drive to Peyto and Athabasca Glacier"],
+            ["Johnston Canyon", "Ink Pots hike, hot springs in the evening"],
+            ["Slow exit", "Bow Falls, town breakfast, drive to Calgary"]],
+        food: ["Elk and bison done properly in town", "Strong bakery and coffee culture for early trail starts", "Fine dining at the Fairmont if you want one big night"],
+        packing: ["Warm layers regardless of season", "Waterproof hiking boots", "Bear spray for backcountry trails", "Sunglasses — glare off snow and water is intense"],
+        tips: ["Moraine Lake has no private vehicle access; book the shuttle ahead", "Park pass required and checked at the gates", "Wildlife on the roads at dusk is a real hazard — slow down"],
+        gradient: ["#254B63", "#6FA8C4"] },
+    { id: "tulum", name: "Tulum", country: "Mexico", code: "TQO", region: "international",
+        vibes: ["beach"], tier: [2, 3], bestFor: ["solo", "couple", "friends"], hiddenGem: false,
+        tags: ["beaches", "wellness", "diving", "history", "nightlife", "water"],
+        tagline: "Boho beach town with Mayan ruins next door",
+        blurb: "Tulum pairs white-sand beach clubs with cenotes and cliffside ruins, all an easy bike ride from your hotel.",
+        flight: [280, 560], hotelNight: [160, 420], dailyPP: 95, tripLength: "5–6 days", nights: 5,
+        bestMonths: "November–April",
+        weather: "Hot and humid year-round. Dry season November–April is the window; sargassum seaweed is worst May–August.",
+        transport: "Bikes handle the beach road. Taxis are expensive and cash-only; a rental car helps for cenote days.",
+        attractions: [["Tulum ruins", "Clifftop Mayan site above the Caribbean; go at opening"],
+            ["Gran Cenote", "Snorkel with turtles in freshwater caves"],
+            ["Sian Ka'an", "Biosphere reserve boat tours south of town"],
+            ["Beach clubs", "Day passes on the hotel strip"]],
+        itinerary: [["Arrive & beach", "Settle in, sunset on the hotel strip"],
+            ["Ruins & cenote", "Ruins at opening, Gran Cenote to cool off"],
+            ["Sian Ka'an", "Full-day reserve tour, dolphins and mangroves"],
+            ["Cenote circuit", "Dos Ojos and Cenote Calavera with a car"],
+            ["Slow beach", "Beach club day, town dinner, late exit"]],
+        food: ["Yucatecan cooking — cochinita pibil, panuchos", "Excellent ceviche and whole grilled fish", "Beach-strip prices are triple town prices for similar food"],
+        packing: ["Reef-safe sunscreen — required at cenotes", "Water shoes for rocky cenote entries", "Cash in pesos; many places don't take cards", "Bug spray for evenings and jungle cenotes"],
+        tips: ["Check sargassum reports before booking summer dates", "Beach-road taxis overcharge heavily; agree the fare first", "Cenotes are cheapest and emptiest right at opening"],
+        gradient: ["#1E7A82", "#5CC7C4"] },
+    { id: "kyoto", name: "Kyoto", country: "Japan", code: "KIX", region: "international",
+        vibes: ["city"], tier: [3, 3], bestFor: ["solo", "couple"], hiddenGem: false,
+        tags: ["history", "food", "art", "photography", "wellness", "shopping"],
+        tagline: "Temples, gardens, and centuries of craft",
+        blurb: "Kyoto's temples, bamboo groves, and centuries-old tea houses reward slow travel more than almost anywhere on earth.",
+        flight: [850, 1500], hotelNight: [180, 400], dailyPP: 110, tripLength: "7–8 days", nights: 7,
+        bestMonths: "Late March–April for cherry blossom, November for autumn colour",
+        weather: "Four distinct seasons. Summers are genuinely oppressive with humidity; winters are cold and clear. Spring and autumn are why people come.",
+        transport: "Buses, subway, and walking. A JR Pass only pays off if you're adding Tokyo or Hiroshima.",
+        attractions: [["Fushimi Inari", "Thousands of torii gates; go at dawn for an empty path"],
+            ["Arashiyama", "Bamboo grove, monkey park, and the Hozugawa river"],
+            ["Kiyomizu-dera", "Hillside temple with the best city view"],
+            ["Gion", "Tea houses and traditional performance in the old district"]],
+        itinerary: [["Arrive & Gion", "Settle in, evening walk through the lantern-lit lanes"],
+            ["Fushimi Inari", "Dawn start, then Tofuku-ji gardens"],
+            ["Arashiyama", "Bamboo grove early, monkey park, river boat"],
+            ["Eastern temples", "Kiyomizu-dera, Philosopher's Path, Ginkaku-ji"],
+            ["Craft & food", "Nishiki Market, a tea ceremony, kaiseki dinner"],
+            ["Nara day trip", "Great Buddha and the deer park, 45 minutes out"],
+            ["Slow last day", "A quiet temple garden, final market run"]],
+        food: ["Kaiseki — multi-course seasonal cooking as an art form", "Ramen and tofu traditions specific to Kyoto", "Nishiki Market for everything sampled standing up"],
+        packing: ["Shoes that slip on and off easily — temples require removal", "Modest layers for temple etiquette", "Cash; many smaller places still refuse cards", "A small towel, as public restrooms often lack them"],
+        tips: ["Dawn is the difference between magic and gridlock at major sites", "Reserve kaiseki dinners well before you fly", "Cherry blossom and autumn peaks need hotels booked 6+ months out"],
+        gradient: ["#7A2E3E", "#C97D8C"] },
+    { id: "amalfi", name: "Amalfi Coast", country: "Italy", code: "NAP", region: "international",
+        vibes: ["beach", "city"], tier: [4, 4], bestFor: ["couple"], hiddenGem: false,
+        tags: ["food", "wine", "history", "photography", "beaches", "shopping"],
+        tagline: "Cliffside towns and the coastal trip of a lifetime",
+        blurb: "The Amalfi Coast is pastel villages stacked on cliffs, lemon groves, and boat days between towns you'll recognize from every postcard.",
+        flight: [700, 1300], hotelNight: [400, 900], dailyPP: 170, tripLength: "7 days", nights: 7,
+        bestMonths: "May–June and September",
+        weather: "Mediterranean. July–August is hot and extremely crowded. May, June, and September give you warm water without the crush.",
+        transport: "Ferries between towns are the pleasure; the coast road is narrow and stressful. Skip the rental car entirely.",
+        attractions: [["Positano", "The iconic vertical town; arrive by ferry for the view"],
+            ["Path of the Gods", "Cliff-top trail high above the coastline"],
+            ["Capri", "Day boat to the Blue Grotto and the Faraglioni"],
+            ["Ravello", "Quieter, higher, with the coast's best gardens"]],
+        itinerary: [["Arrive Sorrento", "Settle in, cliffside dinner"],
+            ["Positano", "Ferry over, beach club afternoon, stay for sunset"],
+            ["Path of the Gods", "Bus to Bomerano, hike down to Nocelle"],
+            ["Capri", "Full-day boat, grotto and the island's quieter side"],
+            ["Ravello", "Villa Cimbrone gardens, long lunch with a view"],
+            ["Boat day", "Private or shared boat along the coast, swim stops"],
+            ["Slow exit", "Sorrento market, limoncello run, transfer out"]],
+        food: ["Seafood pasta done simply and perfectly", "Buffalo mozzarella and San Marzano tomatoes at the source", "Limoncello, made from the lemons growing above you"],
+        packing: ["Sandals plus real shoes for the cliff trails", "Sun protection — reflection off the water is intense", "Smart-casual evening wear; the coast dresses up", "A dry bag for boat days"],
+        tips: ["Ferries beat the coast road on time, comfort, and views", "Book Positano beach clubs and hotels months out for summer", "Stay in Sorrento or Praiano and day-trip to save meaningfully"],
+        gradient: ["#3A5FA0", "#E3A63E"] },
+    { id: "costarica", name: "Guanacaste", country: "Costa Rica", code: "LIR", region: "international",
+        vibes: ["nature", "beach"], tier: [2, 3], bestFor: ["family", "friends", "couple"], hiddenGem: true,
+        tags: ["adventure", "wildlife", "beaches", "hiking", "water", "wellness", "diving"],
+        tagline: "Zip-lines, volcanoes, and beach time in one trip",
+        blurb: "Costa Rica packs rainforest canopy tours, volcano hot springs, and Pacific beach days into a trip short enough to actually take.",
+        flight: [350, 700], hotelNight: [170, 400], dailyPP: 100, tripLength: "7 days", nights: 7,
+        bestMonths: "December–April",
+        weather: "Dry season December–April is reliably sunny. Green season May–November brings afternoon rain and much lower prices.",
+        transport: "4x4 rental is worth it for the volcano route; shuttles between Arenal and the coast are an easy alternative.",
+        attractions: [["Arenal volcano", "Hot springs and lava-field trails at the base"],
+            ["Canopy zip-line", "Monteverde and Arenal both run excellent courses"],
+            ["Rio Celeste", "Waterfall the colour of blue paint, and a real hike in"],
+            ["Playa Conchal", "Crushed-shell beach on the Pacific side"]],
+        itinerary: [["Arrive Liberia", "Pick up the car, drive to the coast, easy first night"],
+            ["Beach & surf", "Tamarindo lesson or a quiet day at Conchal"],
+            ["Drive to Arenal", "Volcano views, hot springs in the evening"],
+            ["Adventure day", "Zip-line canopy tour and hanging bridges"],
+            ["Rio Celeste", "Full-day hike to the blue waterfall"],
+            ["Back to coast", "Sunset catamaran, seafood dinner"],
+            ["Slow exit", "Last beach morning, drive to the airport"]],
+        food: ["Casados — the honest, excellent national plate", "Gallo pinto for breakfast, every day", "Exceptional fruit and coffee, straight from the source"],
+        packing: ["Quick-dry clothing; humidity means nothing else dries", "Reef-safe sunscreen and strong insect repellent", "Water shoes for waterfall hikes", "Rain shell in green season, non-negotiable"],
+        tips: ["Green season saves serious money and mornings are usually clear", "Book the 4x4 ahead; standard cars struggle on some routes", "Wildlife is best at dawn — early starts pay off constantly"],
+        gradient: ["#2E6B3E", "#8CC97D"] },
+];
+/* ================= slots ================= */
+const EMPTY_SLOTS = {
+    when: null, whenDetail: null, travelers: null, groupCount: null, kidsAges: null,
+    budget: null, region: null, pace: null, vibe: null, planningStyle: null,
+    accessibility: null, trigger: null
+};
+const REQUIRED_ORDER = ["when", "travelers", "budget", "region", "pace", "vibe", "trigger"];
+const SLOT_DEFAULTS = { when: "flexible", travelers: "solo", budget: "1500_3000", region: "either", pace: "mix", vibe: "city", trigger: "none" };
+const BUDGET_TIER = { under_1500: 1, "1500_3000": 2, "3000_6000": 3, "6000_plus": 4 };
+const BUDGET_LABELS = { under_1500: "Under $1,500", "1500_3000": "$1,500–$3,000", "3000_6000": "$3,000–$6,000", "6000_plus": "$6,000+" };
+const BUDGET_CEIL = { under_1500: 1500, "1500_3000": 3000, "3000_6000": 6000, "6000_plus": 12000 };
+const TRAVELERS_LABELS = { solo: "Solo", couple: "You + 1", friends: "Friends", family: "Family" };
+const WHEN_LABELS = { specific_dates: "Specific dates", month: "Set month", season: "Set season", flexible: "Flexible" };
+const GROUP_TEXT = { solo: "solo trip", couple: "trip for two", friends: "trip with friends", family: "family trip" };
+const NUM_WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+    twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function wordsToNumber(str) {
+    const toks = str.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+    let total = 0, current = 0, found = false;
+    for (const t of toks) {
+        if (t === "a" || t === "an") {
+            current = current || 1;
+            continue;
+        }
+        if (t === "couple") {
+            current = 2;
+            found = true;
+            continue;
+        }
+        if (t === "few") {
+            current = 3;
+            found = true;
+            continue;
+        }
+        if (NUM_WORDS[t] !== undefined) {
+            current += NUM_WORDS[t];
+            found = true;
+            continue;
+        }
+        if (t === "hundred") {
+            current = (current || 1) * 100;
+            found = true;
+            continue;
+        }
+        if (t === "thousand" || t === "grand" || t === "k") {
+            total += (current || 1) * 1000;
+            current = 0;
+            found = true;
+            continue;
+        }
+    }
+    const n = total + current;
+    return found && n > 0 ? n : null;
+}
+function normBudget(v) {
+    if (v == null)
+        return null;
+    const s = String(v).toLowerCase();
+    if (Object.keys(BUDGET_TIER).includes(s))
+        return s;
+    let nums = [];
+    const km = s.match(/(\d+(?:\.\d+)?)\s*(k|grand|thousand)\b/g);
+    if (km)
+        km.forEach(m => { const f = parseFloat(m); if (!isNaN(f))
+            nums.push(f * 1000); });
+    const hm = s.match(/(\d+(?:\.\d+)?)\s*hundred\b/g);
+    if (hm)
+        hm.forEach(m => { const f = parseFloat(m); if (!isNaN(f))
+            nums.push(f * 100); });
+    const plain = s.replace(/,/g, "").match(/\d{3,7}/g);
+    if (plain)
+        plain.forEach(n => nums.push(parseInt(n, 10)));
+    const spoken = wordsToNumber(s);
+    if (spoken !== null)
+        nums.push(spoken);
+    if (!nums.length)
+        return null;
+    let n = Math.max(...nums);
+    if (/\b(under|below|less than|no more than|max|maximum|at most|up to)\b/.test(s))
+        n = n - 1;
+    if (n < 1500)
+        return "under_1500";
+    if (n < 3000)
+        return "1500_3000";
+    if (n < 6000)
+        return "3000_6000";
+    return "6000_plus";
+}
+function normEnum(v, map, allowed) {
+    if (v == null)
+        return null;
+    const s = String(v).toLowerCase().trim();
+    if (allowed.includes(s))
+        return s;
+    for (const k of Object.keys(map))
+        if (map[k].some(kw => s.includes(kw)))
+            return k;
+    return null;
+}
+function normCount(v) {
+    if (v == null)
+        return null;
+    if (typeof v === "number" && v > 0 && v < 40)
+        return Math.round(v);
+    const s = String(v).toLowerCase();
+    const d = s.match(/\d{1,2}/);
+    if (d) {
+        const n = parseInt(d[0], 10);
+        if (n > 0 && n < 40)
+            return n;
+    }
+    const w = wordsToNumber(s);
+    if (w !== null && w > 0 && w < 40)
+        return w;
+    return null;
+}
+function normAges(v) {
+    if (v == null)
+        return null;
+    if (Array.isArray(v))
+        return v.length ? v.map(String).join(", ") : null;
+    const s = String(v).trim();
+    return s ? s : null;
+}
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+    "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"];
+function normalizeSlots(raw) {
+    if (!raw || typeof raw !== "object")
+        return {};
+    const o = {};
+    o.when = normEnum(raw.when, {
+        specific_dates: ["specific", "exact", "dates", "weekend of"],
+        season: ["season", "summer", "winter", "fall", "spring", "autumn", "holidays"],
+        month: ["month"].concat(MONTHS),
+        flexible: ["flex", "whenever", "open", "anytime", "no idea", "not sure"]
+    }, ["specific_dates", "month", "season", "flexible"]);
+    o.whenDetail = raw.whenDetail ? String(raw.whenDetail) : null;
+    if (!o.when && o.whenDetail) {
+        const wd = o.whenDetail.toLowerCase();
+        if (/\d/.test(wd))
+            o.when = "specific_dates";
+        else if (MONTHS.some(m => wd.includes(m)))
+            o.when = "month";
+        else if (/summer|winter|fall|spring|autumn/.test(wd))
+            o.when = "season";
+    }
+    o.travelers = normEnum(raw.travelers, {
+        family: ["family", "kid", "child", "son", "daughter", "kiddo", "toddler"],
+        friends: ["friend", "group", "buddies", "crew", "of us", "coworker"],
+        couple: ["couple", "partner", "spouse", "wife", "husband", "girlfriend", "boyfriend", "fiance", "me + 1", "me plus", "two of us", "me and my"],
+        solo: ["solo", "alone", "just me", "myself", "by my"]
+    }, ["solo", "couple", "friends", "family"]);
+    o.groupCount = normCount(raw.groupCount);
+    o.kidsAges = normAges(raw.kidsAges);
+    o.budget = normBudget(raw.budget);
+    o.region = normEnum(raw.region, {
+        domestic: ["domestic", "us", "usa", "states", "stateside", "home", "within the country"],
+        international: ["international", "abroad", "overseas", "passport", "out of the country"],
+        either: ["either", "both", "open", "surprise", "any", "doesn't matter"]
+    }, ["domestic", "international", "either"]);
+    o.pace = normEnum(raw.pace, {
+        explore: ["explore", "adventure", "active", "discover", "see everything"],
+        relax: ["relax", "unwind", "chill", "rest", "recharge", "slow", "decompress"],
+        mix: ["mix", "both", "balance", "some of each"]
+    }, ["explore", "relax", "mix"]);
+    o.vibe = normEnum(raw.vibe, {
+        city: ["city", "urban", "town", "downtown"],
+        nature: ["nature", "mountain", "forest", "outdoor", "trail", "park", "wilderness"],
+        beach: ["beach", "coast", "ocean", "island", "sea", "shore"]
+    }, ["city", "nature", "beach"]);
+    o.planningStyle = normEnum(raw.planningStyle, {
+        planned: ["plan", "structured", "itinerary", "every detail", "mapped"],
+        flexible: ["flexible", "wander", "loose", "spontaneous", "free", "go with"],
+        mix: ["mix", "both", "balance"]
+    }, ["planned", "flexible", "mix"]);
+    o.accessibility = Array.isArray(raw.accessibility) && raw.accessibility.length ? raw.accessibility.map(String) : null;
+    o.trigger = normEnum(raw.trigger, {
+        price: ["price", "cost", "expensive", "money", "fee", "overspend"],
+        fit: ["fit", "right for me", "suit", "match", "regret", "wrong choice"],
+        research: ["research", "overwhelm", "too much", "time", "planning", "decision"],
+        fomo: ["fomo", "better deal", "miss", "wait", "cheaper later"],
+        none: ["none", "nothing", "just book", "no hesit"]
+    }, ["price", "fit", "research", "fomo", "none"]);
+    return o;
+}
+function mergeSlots(oldS, incoming) {
+    const c = normalizeSlots(incoming), m = { ...oldS };
+    Object.keys(oldS).forEach(k => { const v = c[k]; if (v !== undefined && v !== null && v !== "")
+        m[k] = v; });
+    return m;
+}
+// Group-size rules: anything other than solo needs a headcount; family needs ages.
+function firstMissing(s) {
+    if (s.travelers && s.travelers !== "solo" && !s.groupCount)
+        return "groupCount";
+    if (s.travelers === "family" && !s.kidsAges)
+        return "kidsAges";
+    return REQUIRED_ORDER.find(k => !s[k]) || null;
+}
+const requiredFilled = s => firstMissing(s) === null;
+function fillDefaults(s) {
+    const o = { ...s };
+    Object.keys(SLOT_DEFAULTS).forEach(k => { if (!o[k])
+        o[k] = SLOT_DEFAULTS[k]; });
+    if (!o.groupCount)
+        o.groupCount = o.travelers === "solo" ? 1 : o.travelers === "couple" ? 2 : 4;
+    return o;
+}
+const partySize = s => s.groupCount || (s.travelers === "solo" ? 1 : s.travelers === "couple" ? 2 : 4);
+/* ================= cost estimation ================= */
+function estimateCost(d, slots) {
+    const people = partySize(slots);
+    const nights = d.nights;
+    const flightMid = (d.flight[0] + d.flight[1]) / 2;
+    const hotelMid = (d.hotelNight[0] + d.hotelNight[1]) / 2;
+    // hotel rooms: 2 people per room, rounded up
+    const rooms = Math.max(1, Math.ceil(people / 2));
+    const flights = flightMid * people;
+    const lodging = hotelMid * nights * rooms;
+    const onGround = d.dailyPP * people * nights;
+    const total = flights + lodging + onGround;
+    const lo = Math.round(total * 0.85 / 50) * 50;
+    const hi = Math.round(total * 1.18 / 50) * 50;
+    return {
+        lo, hi, people, nights, rooms,
+        flights: Math.round(flights),
+        lodging: Math.round(lodging),
+        onGround: Math.round(onGround),
+        perPerson: Math.round(total / people),
+        flightPP: `$${d.flight[0]}–$${d.flight[1]}`,
+        hotelNight: `$${d.hotelNight[0]}–$${d.hotelNight[1]}`,
+    };
+}
+const money = n => "$" + Math.round(n).toLocaleString();
+const costRange = c => `${money(c.lo)}–${money(c.hi)}`;
+function fitsBudget(d, slots) {
+    const ceil = BUDGET_CEIL[slots.budget] || 3000;
+    return estimateCost(d, slots).lo <= ceil * 1.1;
+}
+/* ================= history awareness ================= */
+// Names the traveller has already been to, unless they said they'd happily return.
+function visitedNames(history) {
+    const all = [...(history.countries || []), ...(history.states || []), ...(history.cities || [])];
+    return all.map(x => x.toLowerCase());
+}
+function isRepeat(d, history, returnOk) {
+    const v = visitedNames(history);
+    const ok = (returnOk || []).map(x => x.toLowerCase());
+    const names = [d.name.toLowerCase(), d.country.toLowerCase()];
+    const stateOrCountry = d.country.replace(/,\s*USA$/i, "").toLowerCase();
+    names.push(stateOrCountry);
+    const hit = names.some(n => v.some(x => x.includes(n) || n.includes(x)));
+    if (!hit)
+        return false;
+    const welcomed = names.some(n => ok.some(x => x.includes(n) || n.includes(x)));
+    return !welcomed;
+}
+/* ================= matching ================= */
+function scoreDest(d, slots, ctx) {
+    const { history = {}, returnOk = [], interests = [], seed = 0 } = ctx || {};
+    let sc = 0;
+    if (!slots.region || slots.region === "either" || d.region === slots.region)
+        sc += 30;
+    if (slots.vibe && d.vibes.includes(slots.vibe))
+        sc += 30;
+    const tier = BUDGET_TIER[slots.budget];
+    if (tier && d.tier[0] <= tier && tier <= d.tier[1])
+        sc += 18;
+    if (fitsBudget(d, slots))
+        sc += 10;
+    else
+        sc -= 22;
+    if (slots.travelers && d.bestFor.includes(slots.travelers))
+        sc += 12;
+    // interest overlap
+    const lower = interests.map(x => x.toLowerCase());
+    const overlap = d.tags.filter(t => lower.some(i => i.includes(t) || t.includes(i.split(" ")[0]))).length;
+    sc += Math.min(18, overlap * 6);
+    if (slots.pace === "relax" && d.vibes.includes("beach"))
+        sc += 6;
+    if (slots.pace === "explore" && (d.vibes.includes("city") || d.vibes.includes("nature")))
+        sc += 6;
+    // avoid repeats unless welcomed
+    if (isRepeat(d, history, returnOk))
+        sc -= 40;
+    // session variety: small stable jitter so repeat runs reorder plausibly
+    sc += ((d.id.charCodeAt(0) * 7 + d.id.charCodeAt(1) * 13 + seed * 29) % 11) - 5;
+    return sc;
+}
+// Returns 3 picks labelled Best Overall / Best Value / Hidden Gem.
+function buildPicks(slots, ctx) {
+    const ranked = DESTINATIONS.map(d => ({ d, sc: scoreDest(d, slots, ctx) })).sort((a, b) => b.sc - a.sc);
+    const taken = new Set();
+    const take = (pred) => {
+        const hit = ranked.find(r => !taken.has(r.d.id) && pred(r));
+        if (hit) {
+            taken.add(hit.d.id);
+            return hit.d;
+        }
+        return null;
+    };
+    const overall = take(() => true);
+    const value = take(r => estimateCost(r.d, slots).lo < estimateCost(overall, slots).lo) || take(() => true);
+    const gem = take(r => r.d.hiddenGem) || take(() => true);
+    const labels = [
+        { key: "overall", label: "Best Overall", note: "The strongest all-round match for what you told me" },
+        { key: "value", label: "Best Value", note: "Most trip for the least money" },
+        { key: "gem", label: "Hidden Gem", note: "Less obvious, and often the one people love most" },
+    ];
+    return [overall, value, gem].filter(Boolean).map((d, i) => ({ dest: d, ...labels[i] }));
+}
+/* ================= refinement ================= */
+const REFINEMENTS = [
+    { id: "cheaper", label: "Lower the budget", apply: s => ({ ...s, budget: s.budget === "6000_plus" ? "3000_6000" : s.budget === "3000_6000" ? "1500_3000" : "under_1500" }) },
+    { id: "luxury", label: "More luxury", apply: s => ({ ...s, budget: s.budget === "under_1500" ? "1500_3000" : s.budget === "1500_3000" ? "3000_6000" : "6000_plus" }) },
+    { id: "adventure", label: "More adventure", apply: s => ({ ...s, pace: "explore", vibe: "nature" }) },
+    { id: "relaxing", label: "More relaxing", apply: s => ({ ...s, pace: "relax", vibe: "beach" }) },
+    { id: "domestic", label: "Stay domestic", apply: s => ({ ...s, region: "domestic" }) },
+    { id: "international", label: "Go international", apply: s => ({ ...s, region: "international" }) },
+    { id: "family", label: "More family friendly", apply: s => ({ ...s, travelers: "family" }) },
+    { id: "nightlife", label: "More nightlife", apply: s => ({ ...s, vibe: "city", pace: "explore" }) },
+    { id: "weather", label: "Better weather", apply: s => ({ ...s, vibe: "beach" }) },
+    { id: "shorter", label: "Shorter flights", apply: s => ({ ...s, region: "domestic" }) },
+    { id: "similar", label: "Show similar destinations", apply: s => ({ ...s }) },
+];
+/* ================= affiliate layer =================
+   Swap these builders for real affiliate URLs later. Nothing else needs to change. */
+const AFFILIATES = {
+    flights: { label: "Flights", icon: P.plane, build: d => `https://www.google.com/travel/flights?q=Flights%20to%20${encodeURIComponent(d.name)}` },
+    hotels: { label: "Hotels", icon: P.hotel, build: d => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(d.name + " " + d.country)}` },
+    airbnb: { label: "Airbnb", icon: P.home, build: d => `https://www.airbnb.com/s/${encodeURIComponent(d.name)}/homes` },
+    vrbo: { label: "VRBO", icon: P.home, build: d => `https://www.vrbo.com/search?q=${encodeURIComponent(d.name)}` },
+    cars: { label: "Rental cars", icon: P.car, build: d => `https://www.kayak.com/cars/${encodeURIComponent(d.name)}` },
+    activities: { label: "Activities", icon: P.ticket, build: d => `https://www.viator.com/searchResults/all?text=${encodeURIComponent(d.name)}` },
+};
+const AFFILIATE_ORDER = ["flights", "hotels", "airbnb", "vrbo", "cars", "activities"];
+/* ================= conversational variety ================= */
+const OPENERS = [
+    "Let's build this properly.", "Right, let's get into it.", "I've got a few ideas already forming.",
+    "Good — I like where this is heading.", "Let's narrow this down together."
+];
+const STATUS_MESSAGES = [
+    "Learning your travel style...",
+    "Comparing destinations...",
+    "Looking at flight options...",
+    "Matching your interests...",
+    "Checking the numbers against your budget...",
+    "Building personalized recommendations..."
+];
+// Cycles status text while something slow is running.
+function useRotatingStatus(active, interval) {
+    const [i, setI] = useState(0);
+    useEffect(() => {
+        if (!active) {
+            setI(0);
+            return;
+        }
+        const t = setInterval(() => setI(v => (v + 1) % STATUS_MESSAGES.length), interval || 1900);
+        return () => clearInterval(t);
+    }, [active, interval]);
+    return active ? STATUS_MESSAGES[i] : "";
+}
+const SESSION_SEED = Math.floor(Math.random() * 1000);
+const pickVariant = arr => arr[SESSION_SEED % arr.length];
+/* ================= AI engine ================= */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function extractJSON(text) {
+    const start = text.indexOf("{");
+    if (start < 0)
+        return null;
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < text.length; i++) {
+        const c = text[i];
+        if (esc) {
+            esc = false;
+            continue;
+        }
+        if (c === "\\") {
+            esc = true;
+            continue;
+        }
+        if (c === '"') {
+            inStr = !inStr;
+            continue;
+        }
+        if (inStr)
+            continue;
+        if (c === "{")
+            depth++;
+        else if (c === "}") {
+            depth--;
+            if (depth === 0)
+                return text.slice(start, i + 1);
+        }
+    }
+    return null;
+}
+const RETRYABLE = new Set([429, 500, 502, 503, 504, 529]);
+// Every request goes to our own serverless function. The API key lives in
+// ANTHROPIC_API_KEY on the server and never reaches the browser.
+// The function retries once on a 529/5xx; we retry once more here.
+async function rawCall(messages, system, maxTokens, onBusy) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        let res;
+        try {
+            res = await fetch(API_ENDPOINT, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages })
+            });
+        }
+        catch (e) {
+            if (attempt === 1) {
+                if (onBusy)
+                    onBusy("connection");
+                await wait(800);
+                continue;
+            }
+            throw new Error("Can't reach the server right now. Check your connection and try again.");
+        }
+        if (res.ok) {
+            const data = await res.json();
+            const text = (data.content || []).filter(b => b.type === "text").map(b => b.text || "").join("\n");
+            return { text: text.replace(/```json|```/g, "").trim(), stop: data.stop_reason };
+        }
+        let msg = "";
+        try {
+            const e = await res.json();
+            msg = (e && e.error && e.error.message) || "";
+        }
+        catch (_) { }
+        if (res.status === 404) {
+            throw new Error("The chat function isn't deployed yet. Deploy netlify/functions/chat.js, then reload.");
+        }
+        if (res.status === 500 && /ANTHROPIC_API_KEY/i.test(msg)) {
+            throw new Error("The server is missing its ANTHROPIC_API_KEY environment variable. Add it in Netlify and redeploy.");
+        }
+        if (res.status === 401 || res.status === 403) {
+            throw new Error("The server's API key was rejected. Check ANTHROPIC_API_KEY in your Netlify environment variables.");
+        }
+        if (RETRYABLE.has(res.status) && attempt === 1) {
+            if (onBusy)
+                onBusy(res.status === 429 ? "rate" : "overloaded");
+            await wait(1200);
+            continue;
+        }
+        if (res.status === 529 || res.status === 429) {
+            throw new Error("Claude is busy at the moment. Give it a few seconds and try again.");
+        }
+        if (res.status >= 500) {
+            throw new Error("The server had a problem handling that. Try again in a moment.");
+        }
+        throw new Error(msg || `Something went wrong (${res.status}).`);
+    }
+    throw new Error("Request failed. Please try again.");
+}
+function historyLine(history, returnOk, returnWhy) {
+    const parts = [];
+    if ((history.countries || []).length)
+        parts.push(`countries: ${history.countries.join(", ")}`);
+    if ((history.states || []).length)
+        parts.push(`US states: ${history.states.join(", ")}`);
+    if ((history.cities || []).length)
+        parts.push(`cities: ${history.cities.join(", ")}`);
+    let line = parts.length ? parts.join(" | ") : "nothing recorded";
+    if ((returnOk || []).length)
+        line += `\nWould happily return to: ${returnOk.join(", ")}${returnWhy ? ` — because: ${returnWhy}` : ""}`;
+    else if (returnOk)
+        line += "\nNot especially interested in repeating past destinations.";
+    return line;
+}
+function buildSystemPrompt(ctx) {
+    const { slots, user, interests, history, returnOk, returnWhy, turn, stuckOn, mode, summaryDue } = ctx;
+    const first = user.name.split(" ")[0];
+    const missing = firstMissing(slots);
+    const isVoice = mode !== "text";
+    let steer = "";
+    if (stuckOn)
+        steer = `\nCRITICAL: You've already asked about "${stuckOn}" more than once without a usable answer. Do not ask again. Make a sensible assumption out loud in a few words and move on.`;
+    else if (missing)
+        steer = `\nNext thing you still need: ${missing}. Reach it naturally in this message.`;
+    const wrap = turn >= 11 ? "\nIMPORTANT: Wrap up now. One short warm closing line, assume sensible defaults for anything missing, set readyForResults true." : "";
+    const summaryNote = summaryDue
+        ? `\nSUMMARY DUE: include a "summary" array of 3-5 very short strings recapping what you've learned so far (e.g. "Family of four", "Budget around 5,000 dollars", "Loves beaches"). Then continue with your next question in "reply". Only populate summary this turn.`
+        : `\nLeave "summary" as an empty array this turn.`;
+    const channel = isVoice
+        ? `You are TravelSense, an experienced travel advisor SPEAKING OUT LOUD with ${first}. A real consultation, not a form.
+
+Because text-to-speech reads your words aloud:
+- Talk like a person. Short sentences, contractions. No lists, no markdown, no emoji, no symbols like $ or & — say "dollars" and "and".
+- 2-3 sentences per reply, 45 words max.
+- Never say "type", "click", or "select". Say "tell me".`
+        : `You are TravelSense, an experienced travel advisor messaging with ${first}. A real consultation, not a form.
+
+You're writing in a chat window:
+- Warm, professional, human. Contractions. No markdown, no bullet lists inside "reply".
+- 2-3 sentences per reply, 55 words max.
+- At most one emoji, and usually none.`;
+    return `${channel}
+
+WHO YOU'RE TALKING TO
+Name: ${first}
+Interests they selected: ${interests.join(", ") || "none given"}
+Places they've already been: ${historyLine(history, returnOk, returnWhy)}
+
+WHAT YOU KNOW ABOUT THIS TRIP SO FAR (never re-ask anything already filled in)
+${JSON.stringify(slots)}
+
+HOW A GREAT ADVISOR BEHAVES — this matters more than collecting the data
+1. Acknowledge before you ask. Reference what they just said, specifically, in your own words. Never a bare "Great!" or "Got it!".
+2. Think out loud occasionally. Show the reasoning forming: "Since you're travelling with your family and you picked hiking, I'm already leaning toward places with real trails near town."
+3. Explain WHY you need something, briefly, when it isn't obvious. "Budget helps me avoid suggesting places that aren't realistic." "Knowing where you've been keeps me from recommending somewhere you've already done."
+4. Use their travel history. If they've been to Italy and Spain, say so and offer somewhere that scratches the same itch while being new — unless they told you they'd happily return.
+5. Vary your phrasing every single turn. Never reuse a sentence pattern you've already used in this conversation. Different openers, different transitions.
+6. Build anticipation as you go. Hint that specific destinations are coming into focus, without naming them yet.
+
+WHAT YOU NEED TO LEARN
+- when: specific_dates / month / season / flexible, plus whenDetail if they name a real date, month, or season
+- travelers: solo / couple / friends / family
+- groupCount: REQUIRED whenever travelers is anything other than solo. Ask "how many travellers in total?" as soon as you know it isn't just them.
+- kidsAges: REQUIRED when travelers is family. Ask for each child's age. Never mention children to a solo traveller or a couple.
+- budget: total trip budget → under_1500 / 1500_3000 / 3000_6000 / 6000_plus. If they're vague, take the closest bracket rather than asking twice.
+- region: domestic / international / either
+- pace: explore / relax / mix
+- vibe: city / nature / beach — shape the question around their pace. Relax → city retreat or beach. Explore → city or nature. Mix → all three.
+- planningStyle: planned / flexible / mix
+- accessibility: array from mobility / sensory / dietary, or ["none"]. Ask once, lightly.
+- trigger: what makes them hesitate before booking → price / fit / research / fomo / none
+
+RULES
+- ONE new topic per reply. Never stack two questions.
+- Speech-to-text sends imperfect transcripts. Interpret generously; never comment on transcription errors.
+- Skip anything already answered or irrelevant.${steer}${summaryNote}${wrap}
+${isVoice ? "" : `- suggestedReplies: 2-4 short tap-friendly options for the question you just asked. Empty array for open-ended things like exact dates or children's ages.`}
+
+Respond with ONLY one valid JSON object, no code fences, nothing outside it. Return the FULL slots object merged with anything new:
+{"reply":"string","summary":[],"slots":{"when":null,"whenDetail":null,"travelers":null,"groupCount":null,"kidsAges":null,"budget":null,"region":null,"pace":null,"vibe":null,"planningStyle":null,"accessibility":null,"trigger":null},${isVoice ? "" : `"suggestedReplies":[],`}"readyForResults":false}`;
+}
+async function callAdvisor(ctx, messages, onBusy) {
+    const system = buildSystemPrompt(ctx);
+    let out = await rawCall(messages, system, 4000, onBusy);
+    let json = extractJSON(out.text);
+    if (!json) {
+        const retry = [...messages,
+            { role: "assistant", content: out.text || "(empty)" },
+            { role: "user", content: "That was cut off or not valid JSON. Reply again with ONLY the complete JSON object, keeping reply under 30 words." }];
+        out = await rawCall(retry, system, 6000, onBusy);
+        json = extractJSON(out.text);
+    }
+    if (json) {
+        try {
+            return JSON.parse(json);
+        }
+        catch (_) { }
+    }
+    let spoken = "";
+    const m = out.text.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (m && m[1])
+        spoken = m[1].replace(/\\"/g, '"').replace(/\\n/g, " ").trim();
+    if (!spoken)
+        spoken = "Sorry, I lost my thread for a second. Could you say that again?";
+    return { reply: spoken, slots: {}, summary: [], suggestedReplies: [], readyForResults: false, _degraded: true };
+}
+/* ---- personalised "why we picked this" bullets ---- */
+function fallbackReasons(pick, slots, ctx) {
+    const d = pick.dest;
+    const out = [];
+    const ints = (ctx.interests || []).map(x => x.toLowerCase());
+    const matched = d.tags.filter(t => ints.some(i => i.includes(t) || t.includes(i.split(" ")[0])));
+    if (matched.length)
+        out.push(`You picked ${matched.slice(0, 2).join(" and ")}, which is exactly what this place is built around.`);
+    if (slots.vibe)
+        out.push(`You wanted ${slots.vibe}, and that's the core of the trip here.`);
+    if (slots.pace)
+        out.push(slots.pace === "relax" ? "You asked to unwind, and the pace here supports that." : slots.pace === "explore" ? "You wanted to explore, and there's more here than one trip can cover." : "You wanted a mix, and this balances both easily.");
+    const c = estimateCost(d, slots);
+    out.push(`Estimated ${costRange(c)} for ${c.people} ${c.people === 1 ? "traveller" : "travellers"}, which sits inside your stated budget.`);
+    if (slots.travelers === "family" && slots.kidsAges)
+        out.push(`Works with kids aged ${slots.kidsAges} without much compromise.`);
+    if (pick.key === "gem")
+        out.push("Less obvious than the usual answers, which is why it's here.");
+    return out.slice(0, 5);
+}
+async function generateReasons(picks, slots, ctx, onBusy) {
+    const c = (d) => estimateCost(d, slots);
+    const brief = picks.map(p => ({ key: p.key, label: p.label, name: p.dest.name, country: p.dest.country,
+        tags: p.dest.tags, estimate: costRange(c(p.dest)) }));
+    const system = `You are TravelSense, a travel advisor writing the "Why we picked this" section for three destination recommendations.
+
+The traveller:
+- Interests they chose: ${(ctx.interests || []).join(", ") || "none given"}
+- Already visited: ${historyLine(ctx.history || {}, ctx.returnOk, ctx.returnWhy)}
+- Trip requirements: ${JSON.stringify(slots)}
+
+For each destination, write 4-5 bullets explaining why it was selected. Rules:
+- Every bullet must reference something the traveller ACTUALLY told you — an interest they picked, a place they've been, their budget, group, pace, or timing. No generic travel copy.
+- One short sentence per bullet. No markdown, no leading dashes.
+- Where relevant, connect to their history: somewhere they've been that this resembles, or how it differs.
+- Vary sentence structure between bullets and between destinations.
+
+Respond with ONLY this JSON, no fences:
+{"overall":["..."],"value":["..."],"gem":["..."]}`;
+    try {
+        const out = await rawCall([{ role: "user", content: JSON.stringify(brief) }], system, 2000, onBusy);
+        const j = extractJSON(out.text);
+        if (j) {
+            const parsed = JSON.parse(j);
+            const res = {};
+            picks.forEach(p => {
+                const arr = parsed[p.key];
+                res[p.key] = Array.isArray(arr) && arr.length ? arr.map(String).slice(0, 5) : fallbackReasons(p, slots, ctx);
+            });
+            return res;
+        }
+    }
+    catch (e) { /* fall through */ }
+    const res = {};
+    picks.forEach(p => { res[p.key] = fallbackReasons(p, slots, ctx); });
+    return res;
+}
+/* ================= shared UI ================= */
+const Chip = ({ label, on, onClick, emoji, small }) => (React.createElement("button", { className: "chip" + (on ? " on" : ""), onClick: onClick, style: small ? { padding: "7px 13px", fontSize: 13 } : null },
+    emoji ? React.createElement("span", { style: { marginRight: 6 } }, emoji) : null,
+    label,
+    on ? React.createElement("span", { style: { marginLeft: 6, opacity: .9 } },
+        React.createElement(Ico, { d: P.check, size: 12, color: "#fff" })) : null));
+const Dots = ({ step, total }) => (React.createElement("div", { style: { display: "flex", gap: 6 } }, Array.from({ length: total }).map((_, i) => (React.createElement("div", { key: i, style: { height: 6, borderRadius: 3, transition: "all .3s",
+        width: i === step ? 22 : 8, background: i <= step ? GOLD : "#e3d9c0" } })))));
+const Header = ({ onBack, subtitle, light }) => (React.createElement("div", { style: { padding: "20px 20px 12px", display: "flex", alignItems: "center", gap: 12, background: light ? "transparent" : INK } },
+    onBack ? React.createElement("button", { onClick: onBack },
+        React.createElement(Ico, { d: P.arrowL, size: 20, color: light ? TEXT : PAPER })) : null,
+    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, flex: 1 } },
+        React.createElement("div", { style: { width: 32, height: 32, borderRadius: "50%", background: light ? INK : "rgba(227,166,62,.18)",
+                display: "flex", alignItems: "center", justifyContent: "center" } },
+            React.createElement(Ico, { d: P.compass, color: GOLD, size: 16 })),
+        React.createElement("div", null,
+            React.createElement("div", { className: "disp", style: { fontSize: 15, fontWeight: 600, color: light ? INK : PAPER, lineHeight: 1.2 } }, "TravelSense"),
+            React.createElement("div", { style: { fontSize: 11, color: light ? MUTED : "#9AB0AB" } }, subtitle)))));
+const Bar = ({ pct, dark }) => (React.createElement("div", { style: { height: 3, background: dark ? "rgba(255,255,255,.08)" : "#e3d9c0" } },
+    React.createElement("div", { style: { height: 3, width: `${pct}%`, background: GOLD, transition: "width .6s" } })));
+/* ================= sign up ================= */
+function SignUpScreen({ onDone }) {
+    const [f, setF] = useState({ name: "", email: "", password: "", state: "CA", birthday: "" });
+    const ok = f.name.trim() && f.email.trim() && f.password.length >= 6 && f.birthday;
+    const demo = () => onDone({ name: "Jordan Casey", email: "jordan@example.com", state: "CA", birthday: "1994-05-12" });
+    return (React.createElement("div", { className: "scroll", style: { minHeight: "100vh", background: PAPER, padding: "36px 24px",
+            display: "flex", flexDirection: "column", justifyContent: "center" } },
+        React.createElement("div", { className: "fadeUp", style: { maxWidth: 360, margin: "0 auto", width: "100%" } },
+            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 28, justifyContent: "center" } },
+                React.createElement("div", { style: { width: 36, height: 36, borderRadius: "50%", background: INK, display: "flex",
+                        alignItems: "center", justifyContent: "center" } },
+                    React.createElement(Ico, { d: P.compass, color: GOLD, size: 18 })),
+                React.createElement("span", { className: "disp", style: { fontSize: 22, fontWeight: 600, color: INK } }, "TravelSense")),
+            React.createElement("h1", { className: "disp", style: { fontSize: 28, fontWeight: 600, color: INK, textAlign: "center", margin: "0 0 8px" } }, "Let's find your trip"),
+            React.createElement("p", { style: { fontSize: 14, textAlign: "center", color: MUTED, margin: "0 0 26px" } }, "A travel advisor that learns who you are before recommending anything."),
+            React.createElement("button", { onClick: demo, style: { width: "100%", padding: 12, borderRadius: 12, border: `2px solid ${LINE}`,
+                    background: "#fff", fontWeight: 600, fontSize: 14, color: TEXT, display: "flex", alignItems: "center",
+                    justifyContent: "center", gap: 8, marginBottom: 10 } },
+                React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24" },
+                    React.createElement("path", { fill: "#4285F4", d: "M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.47c-.28 1.5-1.13 2.77-2.4 3.62v3h3.88c2.27-2.09 3.55-5.17 3.55-8.65z" }),
+                    React.createElement("path", { fill: "#34A853", d: "M12 24c3.24 0 5.95-1.08 7.94-2.92l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.94H1.28v3.1C3.26 21.3 7.31 24 12 24z" }),
+                    React.createElement("path", { fill: "#FBBC05", d: "M5.28 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29v-3.1H1.28A11.96 11.96 0 000 12c0 1.94.46 3.77 1.28 5.39l4-3.1z" }),
+                    React.createElement("path", { fill: "#EA4335", d: "M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44C17.94 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.28 6.61l4 3.1c.95-2.83 3.6-4.96 6.72-4.96z" })),
+                "Continue with Google"),
+            React.createElement("button", { onClick: demo, style: { width: "100%", padding: 12, borderRadius: 12, background: "#111", color: "#fff",
+                    fontWeight: 600, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 20 } }, "Continue with Apple"),
+            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, margin: "20px 0" } },
+                React.createElement("div", { style: { height: 1, flex: 1, background: LINE } }),
+                React.createElement("span", { style: { fontSize: 12, color: "#9a9078" } }, "or create an account"),
+                React.createElement("div", { style: { height: 1, flex: 1, background: LINE } })),
+            React.createElement("label", { className: "fld" },
+                React.createElement("span", null, "Name"),
+                React.createElement("input", { placeholder: "Jordan Casey", value: f.name, onChange: e => setF({ ...f, name: e.target.value }) })),
+            React.createElement("label", { className: "fld" },
+                React.createElement("span", null, "Email"),
+                React.createElement("input", { type: "email", placeholder: "you@example.com", value: f.email, onChange: e => setF({ ...f, email: e.target.value }) })),
+            React.createElement("label", { className: "fld" },
+                React.createElement("span", null, "Password"),
+                React.createElement("input", { type: "password", placeholder: "At least 6 characters", value: f.password, onChange: e => setF({ ...f, password: e.target.value }) })),
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 } },
+                React.createElement("label", { className: "fld" },
+                    React.createElement("span", null, "State"),
+                    React.createElement("select", { value: f.state, onChange: e => setF({ ...f, state: e.target.value }) }, US_STATES_ABBR.map(s => React.createElement("option", { key: s, value: s }, s)))),
+                React.createElement("label", { className: "fld" },
+                    React.createElement("span", null, "Birthday"),
+                    React.createElement("input", { type: "date", value: f.birthday, onChange: e => setF({ ...f, birthday: e.target.value }) }))),
+            React.createElement("button", { className: "btn", disabled: !ok, onClick: () => onDone(f) },
+                "Create account ",
+                React.createElement(Ico, { d: P.arrowR, size: 16, color: "#fff" })))));
+}
+/* ================= welcome ================= */
+function WelcomeScreen({ user, onContinue }) {
+    const first = user.name.split(" ")[0];
+    return (React.createElement("div", { style: { minHeight: "100vh", background: INK, display: "flex", flexDirection: "column",
+            justifyContent: "center", alignItems: "center", padding: "36px 24px", textAlign: "center" } },
+        React.createElement("div", { className: "fadeUp", style: { maxWidth: 360 } },
+            React.createElement("div", { style: { width: 64, height: 64, borderRadius: "50%", background: "rgba(227,166,62,.15)",
+                    display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px" } },
+                React.createElement(Ico, { d: P.spark, color: GOLD, size: 28 })),
+            React.createElement("h1", { className: "disp", style: { fontSize: 28, fontWeight: 600, color: PAPER, margin: "0 0 12px" } },
+                "Welcome, ",
+                first,
+                "."),
+            React.createElement("p", { style: { fontSize: 15, lineHeight: 1.6, color: "#B9C7C3", margin: "0 0 32px" } }, "I work the way a good travel advisor does \u2014 I learn who you are first, then recommend. A few taps, a short conversation, and three trips chosen specifically for you."),
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12, textAlign: "left", marginBottom: 34,
+                    fontSize: 14, color: "#B9C7C3" } }, [["1", "Your interests and where you've already been"],
+                ["2", "A real conversation — talk or type"],
+                ["3", "Three trips, fully explained, with costs"]].map(([n, t]) => (React.createElement("div", { key: n, style: { display: "flex", alignItems: "center", gap: 12 } },
+                React.createElement("div", { className: "mono", style: { width: 24, height: 24, borderRadius: "50%", background: GOLD, color: INK,
+                        fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, n),
+                React.createElement("span", null, t))))),
+            React.createElement("button", { className: "btn-gold", onClick: onContinue },
+                "Get started ",
+                React.createElement(Ico, { d: P.arrowR, size: 16, color: INK })))));
+}
+/* ================= interests ================= */
+function InterestsScreen({ onContinue, onBack }) {
+    const [sel, setSel] = useState([]);
+    const toggle = l => setSel(s => s.includes(l) ? s.filter(x => x !== l) : [...s, l]);
+    return (React.createElement("div", { style: { minHeight: "100vh", background: PAPER, display: "flex", flexDirection: "column" } },
+        React.createElement("div", { style: { padding: "24px 24px 12px", display: "flex", alignItems: "center", justifyContent: "space-between" } },
+            React.createElement("button", { onClick: onBack },
+                React.createElement(Ico, { d: P.arrowL, size: 20, color: TEXT })),
+            React.createElement(Dots, { step: 0, total: 3 }),
+            React.createElement("div", { style: { width: 20 } })),
+        React.createElement("div", { style: { padding: "8px 24px 16px" } },
+            React.createElement("h1", { className: "disp", style: { fontSize: 23, fontWeight: 600, color: INK, margin: "0 0 6px" } }, "What do you love doing?"),
+            React.createElement("p", { style: { fontSize: 14, color: MUTED, margin: 0 } }, "Pick at least three. I'll weight recommendations toward these.")),
+        React.createElement("div", { className: "scroll", style: { flex: 1, padding: "0 24px 110px" } },
+            React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 10 } }, INTERESTS.map(([k, label, emoji]) => (React.createElement(Chip, { key: k, label: label, emoji: emoji, on: sel.includes(label), onClick: () => toggle(label) }))))),
+        React.createElement("div", { style: { padding: "16px 24px", position: "sticky", bottom: 0, background: PAPER, borderTop: "1px solid #EADFC5" } },
+            React.createElement("button", { className: "btn", disabled: sel.length < 3, onClick: () => onContinue(sel) },
+                "Continue ",
+                React.createElement(Ico, { d: P.arrowR, size: 16, color: "#fff" })),
+            sel.length < 3 && (React.createElement("p", { style: { textAlign: "center", fontSize: 12, color: "#9a9078", marginTop: 8, marginBottom: 0 } },
+                3 - sel.length,
+                " more to continue")))));
+}
+/* ================= travel history (countries / states / cities + return question) ================= */
+function HistoryScreen({ onContinue, onBack }) {
+    const [stage, setStage] = useState("select"); // select | returning
+    const [tab, setTab] = useState("countries");
+    const [countries, setCountries] = useState([]);
+    const [states, setStates] = useState([]);
+    const [cities, setCities] = useState([]);
+    const [query, setQuery] = useState("");
+    const [wouldReturn, setWouldReturn] = useState(null); // null | true | false
+    const [returnOk, setReturnOk] = useState([]);
+    const [why, setWhy] = useState("");
+    const TABS = [["countries", "Countries", countries, setCountries, HIST_COUNTRIES],
+        ["states", "U.S. States", states, setStates, HIST_STATES],
+        ["cities", "Cities", cities, setCities, HIST_CITIES]];
+    const active = TABS.find(t => t[0] === tab);
+    const [, , sel, setSel, items] = active;
+    const toggle = l => setSel(s => s.includes(l) ? s.filter(x => x !== l) : [...s, l]);
+    const filtered = query ? items.filter(i => i.toLowerCase().includes(query.toLowerCase())) : items;
+    const totalPicked = countries.length + states.length + cities.length;
+    const allPicked = [...countries, ...states, ...cities];
+    const finish = () => onContinue({
+        history: { countries, states, cities },
+        returnOk: wouldReturn ? returnOk : [],
+        returnWhy: wouldReturn ? why.trim() : ""
+    });
+    if (stage === "returning") {
+        return (React.createElement("div", { style: { minHeight: "100vh", background: PAPER, display: "flex", flexDirection: "column" } },
+            React.createElement("div", { style: { padding: "24px 24px 12px", display: "flex", alignItems: "center", justifyContent: "space-between" } },
+                React.createElement("button", { onClick: () => setStage("select") },
+                    React.createElement(Ico, { d: P.arrowL, size: 20, color: TEXT })),
+                React.createElement(Dots, { step: 2, total: 3 }),
+                React.createElement("div", { style: { width: 20 } })),
+            React.createElement("div", { style: { padding: "8px 24px 16px" } },
+                React.createElement("h1", { className: "disp", style: { fontSize: 23, fontWeight: 600, color: INK, margin: "0 0 6px" } }, "Would you go back to any of these?"),
+                React.createElement("p", { style: { fontSize: 14, color: MUTED, margin: 0 } }, "Knowing this keeps me from recommending somewhere you've already done \u2014 unless you'd love a return trip.")),
+            React.createElement("div", { className: "scroll", style: { flex: 1, padding: "0 24px 120px" } },
+                React.createElement("div", { style: { display: "flex", gap: 10, marginBottom: 20 } }, [["Yes, some of them", true], ["No, somewhere new", false]].map(([label, val]) => (React.createElement("button", { key: label, onClick: () => setWouldReturn(val), style: { flex: 1, padding: "14px 12px", borderRadius: 14, fontSize: 13.5, fontWeight: 600,
+                        border: `2px solid ${wouldReturn === val ? TEAL : LINE}`,
+                        background: wouldReturn === val ? TEAL : "#fff",
+                        color: wouldReturn === val ? "#fff" : TEXT } }, label)))),
+                wouldReturn === true && (React.createElement("div", { className: "fadeUp" },
+                    React.createElement("p", { style: { fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".04em",
+                            color: MUTED, marginBottom: 10 } }, "Which ones?"),
+                    React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 22 } }, allPicked.map(p => (React.createElement(Chip, { key: p, label: p, small: true, on: returnOk.includes(p), onClick: () => setReturnOk(s => s.includes(p) ? s.filter(x => x !== p) : [...s, p]) })))),
+                    returnOk.length > 0 && (React.createElement("label", { className: "fld fadeUp" },
+                        React.createElement("span", null, "What brings you back? (optional)"),
+                        React.createElement("input", { placeholder: "The food, the people, unfinished business...", value: why, onChange: e => setWhy(e.target.value) }))))),
+                wouldReturn === false && (React.createElement("div", { className: "fadeUp", style: { padding: "14px 16px", borderRadius: 14, background: "#fff",
+                        border: `1px solid ${LINE}`, fontSize: 13.5, color: MUTED, lineHeight: 1.55 } }, "Understood \u2014 I'll steer away from everywhere you've already been and focus on places that scratch the same itch while still feeling new."))),
+            React.createElement("div", { style: { padding: "16px 24px", position: "sticky", bottom: 0, background: PAPER, borderTop: "1px solid #EADFC5" } },
+                React.createElement("button", { className: "btn", disabled: wouldReturn === null, onClick: finish },
+                    "Start the conversation ",
+                    React.createElement(Ico, { d: P.arrowR, size: 16, color: "#fff" })))));
+    }
+    return (React.createElement("div", { style: { minHeight: "100vh", background: PAPER, display: "flex", flexDirection: "column" } },
+        React.createElement("div", { style: { padding: "24px 24px 12px", display: "flex", alignItems: "center", justifyContent: "space-between" } },
+            React.createElement("button", { onClick: onBack },
+                React.createElement(Ico, { d: P.arrowL, size: 20, color: TEXT })),
+            React.createElement(Dots, { step: 1, total: 3 }),
+            React.createElement("div", { style: { width: 20 } })),
+        React.createElement("div", { style: { padding: "8px 24px 14px" } },
+            React.createElement("h1", { className: "disp", style: { fontSize: 23, fontWeight: 600, color: INK, margin: "0 0 6px" } }, "Where have you traveled before?"),
+            React.createElement("p", { style: { fontSize: 14, color: MUTED, margin: 0 } }, "Countries, states, or cities. This helps me avoid recommending places you've already experienced.")),
+        React.createElement("div", { style: { padding: "0 24px 12px", display: "flex", gap: 6 } }, TABS.map(([key, label, s]) => (React.createElement("button", { key: key, onClick: () => { setTab(key); setQuery(""); }, style: { flex: 1, padding: "9px 6px", borderRadius: 10, fontSize: 12.5, fontWeight: 600,
+                border: `1.5px solid ${tab === key ? INK : LINE}`,
+                background: tab === key ? INK : "transparent",
+                color: tab === key ? PAPER : MUTED } },
+            label,
+            s.length ? ` (${s.length})` : "")))),
+        React.createElement("div", { style: { padding: "0 24px 12px" } },
+            React.createElement("input", { placeholder: `Search ${active[1].toLowerCase()}...`, value: query, onChange: e => setQuery(e.target.value), style: { padding: "10px 14px", fontSize: 14 } })),
+        React.createElement("div", { className: "scroll", style: { flex: 1, padding: "0 24px 130px" } },
+            React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8 } },
+                filtered.map(i => (React.createElement(Chip, { key: i, label: i, small: true, on: sel.includes(i), onClick: () => toggle(i) }))),
+                !filtered.length && (React.createElement("p", { style: { fontSize: 13, color: "#9a9078" } },
+                    "Nothing matches \"",
+                    query,
+                    "\".")))),
+        React.createElement("div", { style: { padding: "14px 24px 16px", position: "sticky", bottom: 0, background: PAPER, borderTop: "1px solid #EADFC5" } },
+            React.createElement("button", { className: "btn", onClick: () => setStage("returning") },
+                totalPicked ? `Continue with ${totalPicked} selected` : "I haven't traveled much yet",
+                React.createElement(Ico, { d: P.arrowR, size: 16, color: "#fff" })))));
+}
+/* ================= mode choice ================= */
+function ModeScreen({ user, onPick, onBack }) {
+    const first = user.name.split(" ")[0];
+    return (React.createElement("div", { style: { minHeight: "100vh", background: INK, display: "flex", flexDirection: "column" } },
+        React.createElement(Header, { onBack: onBack, subtitle: "Choose how to talk" }),
+        React.createElement("div", { className: "fadeUp", style: { flex: 1, display: "flex", flexDirection: "column", justifyContent: "center",
+                padding: "0 28px 40px" } },
+            React.createElement("h1", { className: "disp", style: { fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 10px" } },
+                "Ready when you are, ",
+                first,
+                "."),
+            React.createElement("p", { style: { fontSize: 14.5, lineHeight: 1.6, color: "#B9C7C3", margin: "0 0 30px" } }, "I've read your interests and travel history. Now I'd like to hear about this particular trip."),
+            React.createElement("button", { onClick: () => onPick("voice"), style: { width: "100%", padding: "20px", borderRadius: 18, background: GOLD, color: INK, textAlign: "left",
+                    marginBottom: 12, display: "flex", alignItems: "center", gap: 14 } },
+                React.createElement("div", { style: { width: 44, height: 44, borderRadius: "50%", background: "rgba(16,40,42,.14)",
+                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } },
+                    React.createElement(Ico, { d: P.mic, size: 20, color: INK })),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "disp", style: { fontSize: 17, fontWeight: 600 } }, "Talk it through"),
+                    React.createElement("div", { style: { fontSize: 12.5, opacity: .75, marginTop: 2 } }, "Spoken conversation \u00B7 about two minutes"))),
+            React.createElement("button", { onClick: () => onPick("text"), style: { width: "100%", padding: "20px", borderRadius: 18, background: "rgba(255,255,255,.07)",
+                    border: "1px solid rgba(255,255,255,.12)", color: PAPER, textAlign: "left",
+                    display: "flex", alignItems: "center", gap: 14 } },
+                React.createElement("div", { style: { width: 44, height: 44, borderRadius: "50%", background: "rgba(227,166,62,.16)",
+                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } },
+                    React.createElement(Ico, { d: P.chat, size: 20, color: GOLD })),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "disp", style: { fontSize: 17, fontWeight: 600 } }, "Can't talk right now"),
+                    React.createElement("div", { style: { fontSize: 12.5, color: "#9AB0AB", marginTop: 2 } }, "Same conversation, typed instead"))))));
+}
+/* ================= summary card ================= */
+const SummaryCard = ({ items, dark }) => (React.createElement("div", { className: "fadeUp", style: { borderRadius: 16, padding: "14px 16px",
+        background: dark ? "rgba(227,166,62,.12)" : "#fff",
+        border: `1px solid ${dark ? "rgba(227,166,62,.3)" : LINE}` } },
+    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, marginBottom: 9 } },
+        React.createElement(Ico, { d: P.check, size: 13, color: GOLD }),
+        React.createElement("span", { className: "mono", style: { fontSize: 9.5, textTransform: "uppercase", letterSpacing: ".14em",
+                color: dark ? GOLD : MUTED } }, "What I've learned so far")),
+    items.map((s, i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 8, marginBottom: i === items.length - 1 ? 0 : 6 } },
+        React.createElement("span", { style: { color: GOLD, fontSize: 13, lineHeight: 1.5 } }, "\u2022"),
+        React.createElement("span", { style: { fontSize: 13.5, lineHeight: 1.5, color: dark ? "#D6E0DD" : TEXT } }, s))))));
+/* ================= shared conversation controller ================= */
+function useAdvisor({ user, interests, history, returnOk, returnWhy, mode, onComplete }) {
+    const [slots, setSlots] = useState(EMPTY_SLOTS);
+    const [busy, setBusy] = useState(false);
+    const [busyNote, setBusyNote] = useState("");
+    const [err, setErr] = useState("");
+    const [done, setDone] = useState(false);
+    const slotsRef = useRef(EMPTY_SLOTS), histRef = useRef([]), turnRef = useRef(0), askRef = useRef({}), lastSummaryRef = useRef(0);
+    useEffect(() => { slotsRef.current = slots; }, [slots]);
+    const answered = () => REQUIRED_ORDER.filter(k => slotsRef.current[k]).length;
+    async function step(userText, onReply) {
+        setBusy(true);
+        setErr("");
+        setBusyNote("");
+        const missing = firstMissing(slotsRef.current);
+        let stuckOn = null;
+        if (missing) {
+            askRef.current[missing] = (askRef.current[missing] || 0) + 1;
+            if (askRef.current[missing] >= 3)
+                stuckOn = missing;
+        }
+        const outgoing = userText
+            ? [...histRef.current, { role: "user", content: userText }]
+            : [{ role: "user", content: `[Begin the consultation. Greet them warmly by name, reference something specific from their interests or travel history, and ask your first question. Vary your opening — this session's flavour: "${pickVariant(OPENERS)}"]` }];
+        const sinceSummary = turnRef.current - lastSummaryRef.current;
+        const summaryDue = answered() >= 3 && sinceSummary >= 3 && !done;
+        try {
+            const r = await callAdvisor({
+                slots: slotsRef.current, user, interests, history, returnOk, returnWhy,
+                turn: turnRef.current, stuckOn, mode, summaryDue,
+            }, outgoing, (reason) => {
+                setBusyNote(reason === "connection"
+                    ? "Reconnecting..."
+                    : reason === "rate"
+                        ? "Just hit a rate limit — retrying automatically..."
+                        : "Claude's busy — retrying automatically...");
+            });
+            let merged = mergeSlots(slotsRef.current, r.slots);
+            if (stuckOn && !merged[stuckOn]) {
+                merged[stuckOn] = stuckOn === "kidsAges" ? "not specified"
+                    : stuckOn === "groupCount" ? partySize(merged) : SLOT_DEFAULTS[stuckOn];
+            }
+            setSlots(merged);
+            slotsRef.current = merged;
+            histRef.current = [...outgoing, { role: "assistant", content: r.reply }];
+            turnRef.current += 1;
+            const summary = Array.isArray(r.summary) && r.summary.length ? r.summary.slice(0, 5) : null;
+            if (summary)
+                lastSummaryRef.current = turnRef.current;
+            setBusy(false);
+            setBusyNote("");
+            const suggestions = Array.isArray(r.suggestedReplies) ? r.suggestedReplies.slice(0, 4) : [];
+            await onReply(r.reply, summary, suggestions);
+            if (r.readyForResults || turnRef.current >= 12) {
+                setDone(true);
+                setTimeout(() => onComplete(fillDefaults(merged)), 500);
+                return { finished: true };
+            }
+            return { finished: false };
+        }
+        catch (e) {
+            setBusy(false);
+            setBusyNote("");
+            setErr(String((e && e.message) || e).slice(0, 180));
+            return { finished: false, error: true };
+        }
+    }
+    const pct = Math.round((answered() / REQUIRED_ORDER.length) * 100);
+    return { slots, busy, busyNote, err, done, step, pct, setErr };
+}
+/* ================= voice ================= */
+function Orb({ state, onTap, disabled }) {
+    const label = { idle: "Tap to talk", listening: "Listening — tap when done",
+        thinking: "Thinking...", speaking: "TravelSense is speaking" }[state];
+    return (React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center" } },
+        React.createElement("div", { style: { position: "relative", width: 168, height: 168, display: "flex", alignItems: "center", justifyContent: "center" } },
+            state === "listening" && React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "ring", style: { position: "absolute", width: 130, height: 130, borderRadius: "50%", background: "rgba(227,166,62,.25)" } }),
+                React.createElement("div", { className: "ring2", style: { position: "absolute", width: 130, height: 130, borderRadius: "50%", background: "rgba(227,166,62,.18)" } })),
+            React.createElement("button", { onClick: onTap, disabled: disabled, "aria-label": label, className: state === "idle" ? "breathe" : "", style: { position: "relative", width: 128, height: 128, borderRadius: "50%", display: "flex",
+                    alignItems: "center", justifyContent: "center",
+                    background: state === "listening" ? GOLD : state === "speaking" ? "rgba(227,166,62,.16)" : TEAL,
+                    border: `2px solid ${state === "speaking" ? GOLD : "transparent"}`,
+                    boxShadow: state === "listening" ? "0 8px 32px rgba(227,166,62,.45)" : "0 8px 28px rgba(0,0,0,.35)",
+                    transition: "background .25s" } }, state === "speaking" ? (React.createElement("div", { style: { display: "flex", alignItems: "flex-end", gap: 6, height: 34 } }, [0, 1, 2, 3, 4].map(i => React.createElement("div", { key: i, className: "bar", style: { width: 5, height: 34, borderRadius: 3,
+                    background: GOLD, animationDelay: `${i * .11}s` } })))) : state === "thinking" ? (React.createElement("div", { style: { display: "flex", gap: 6 } }, [0, 1, 2].map(i => React.createElement("div", { key: i, className: "tdot", style: { width: 8, height: 8, borderRadius: "50%",
+                    background: PAPER, animationDelay: `${i * .15}s` } })))) : state === "listening" ? React.createElement(Ico, { d: P.micOff, size: 40, color: INK }) : React.createElement(Ico, { d: P.mic, size: 40, color: PAPER }))),
+        React.createElement("p", { style: { fontSize: 13, marginTop: 14, color: state === "listening" ? GOLD : "#9AB0AB" } }, label)));
+}
+function VoiceScreen(props) {
+    const { user, onBack } = props;
+    const [ui, setUi] = useState("idle");
+    const [botLine, setBotLine] = useState("");
+    const [userLine, setUserLine] = useState("");
+    const [interim, setInterim] = useState("");
+    const [summary, setSummary] = useState(null);
+    const [muted, setMuted] = useState(false);
+    const [started, setStarted] = useState(false);
+    const [micErr, setMicErr] = useState("");
+    const recogRef = useRef(null), finalRef = useRef(""), stopRef = useRef(false);
+    const adv = useAdvisor({ ...props, mode: "voice" });
+    const thinkingStatus = useRotatingStatus(adv.busy, 1700);
+    useEffect(() => () => {
+        try {
+            window.speechSynthesis.cancel();
+        }
+        catch (e) { }
+        try {
+            recogRef.current && recogRef.current.abort();
+        }
+        catch (e) { }
+    }, []);
+    const speak = useCallback(text => new Promise(resolve => {
+        if (muted || !window.speechSynthesis) {
+            resolve();
+            return;
+        }
+        try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.rate = 1.04;
+            const vs = window.speechSynthesis.getVoices() || [];
+            const pref = vs.find(v => /Samantha|Google US English|Serena|Allison/i.test(v.name))
+                || vs.find(v => v.lang && v.lang.indexOf("en") === 0);
+            if (pref)
+                u.voice = pref;
+            let settled = false;
+            const fin = () => { if (!settled) {
+                settled = true;
+                resolve();
+            } };
+            u.onend = fin;
+            u.onerror = fin;
+            window.speechSynthesis.speak(u);
+            setTimeout(fin, Math.min(20000, 1500 + text.length * 70));
+        }
+        catch (e) {
+            resolve();
+        }
+    }), [muted]);
+    async function runTurn(text) {
+        setUi("thinking");
+        setInterim("");
+        setMicErr("");
+        const res = await adv.step(text, async (reply, sum) => {
+            setBotLine(reply);
+            if (sum)
+                setSummary(sum);
+            setUi("speaking");
+            await speak(reply);
+        });
+        if (res.error) {
+            setUi("idle");
+            return;
+        }
+        if (res.finished) {
+            setUi("idle");
+            return;
+        }
+        setUi("idle");
+        setTimeout(() => startListening(), 150);
+    }
+    function startListening() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+            setMicErr("Speech recognition isn't available in this browser.");
+            return;
+        }
+        try {
+            window.speechSynthesis.cancel();
+        }
+        catch (e) { }
+        finalRef.current = "";
+        stopRef.current = false;
+        setInterim("");
+        setMicErr("");
+        const rec = new SR();
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = "en-US";
+        rec.onresult = ev => {
+            let it = "";
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const r = ev.results[i];
+                if (r.isFinal)
+                    finalRef.current += r[0].transcript + " ";
+                else
+                    it += r[0].transcript;
+            }
+            setInterim(it);
+        };
+        rec.onerror = e => {
+            if (e.error === "not-allowed" || e.error === "service-not-allowed")
+                setMicErr("Microphone blocked. Allow mic access for this page, then tap again.");
+            else if (e.error === "no-speech")
+                setMicErr("Didn't hear anything — tap and try again.");
+            setUi("idle");
+        };
+        rec.onend = () => {
+            const t = finalRef.current.trim();
+            recogRef.current = null;
+            if (stopRef.current && t) {
+                setUserLine(t);
+                runTurn(t);
+            }
+            else if (stopRef.current) {
+                setUi("idle");
+                setMicErr("Didn't catch that — tap and try again.");
+            }
+        };
+        try {
+            rec.start();
+            recogRef.current = rec;
+            setUi("listening");
+        }
+        catch (e) {
+            setUi("idle");
+            setMicErr("Couldn't start the microphone. Tap to retry.");
+        }
+    }
+    function tap() {
+        if (ui === "listening") {
+            stopRef.current = true;
+            try {
+                recogRef.current && recogRef.current.stop();
+            }
+            catch (e) {
+                setUi("idle");
+            }
+            setUi("thinking");
+        }
+        else if (ui === "idle")
+            startListening();
+        else if (ui === "speaking") {
+            try {
+                window.speechSynthesis.cancel();
+            }
+            catch (e) { }
+            setUi("idle");
+            startListening();
+        }
+    }
+    const error = micErr || adv.err;
+    return (React.createElement("div", { style: { minHeight: "100vh", background: INK, display: "flex", flexDirection: "column" } },
+        React.createElement("div", { style: { padding: "20px 20px 12px", display: "flex", alignItems: "center", gap: 12 } },
+            React.createElement("button", { onClick: onBack },
+                React.createElement(Ico, { d: P.arrowL, size: 20, color: PAPER })),
+            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, flex: 1 } },
+                React.createElement("div", { style: { width: 32, height: 32, borderRadius: "50%", background: "rgba(227,166,62,.18)",
+                        display: "flex", alignItems: "center", justifyContent: "center" } },
+                    React.createElement(Ico, { d: P.compass, color: GOLD, size: 16 })),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "disp", style: { fontSize: 15, fontWeight: 600, color: PAPER, lineHeight: 1.2 } }, "TravelSense"),
+                    React.createElement("div", { style: { fontSize: 11, color: "#9AB0AB" } }, adv.done ? "Building your matches" : "Voice consultation"))),
+            React.createElement("button", { onClick: () => { setMuted(m => !m); try {
+                    window.speechSynthesis.cancel();
+                }
+                catch (e) { } }, style: { padding: 8, borderRadius: "50%", background: "rgba(255,255,255,.06)" } },
+                React.createElement(Ico, { d: muted ? P.volX : P.vol, size: 16, color: muted ? "#9AB0AB" : GOLD }))),
+        React.createElement(Bar, { pct: adv.pct, dark: true }),
+        !started ? (React.createElement("div", { className: "fadeUp", style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
+                justifyContent: "center", padding: "0 32px", textAlign: "center" } },
+            React.createElement("div", { className: "breathe", style: { width: 80, height: 80, borderRadius: "50%", background: "rgba(227,166,62,.14)",
+                    display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24 } },
+                React.createElement(Ico, { d: P.mic, size: 32, color: GOLD })),
+            React.createElement("h2", { className: "disp", style: { fontSize: 24, fontWeight: 600, color: PAPER, margin: "0 0 12px" } }, "Let's talk it through"),
+            React.createElement("p", { style: { fontSize: 14, lineHeight: 1.6, color: "#B9C7C3", margin: "0 0 32px", maxWidth: 290 } }, "Tap the orb to answer, tap again when you're done. Interrupt me any time."),
+            React.createElement("button", { className: "btn-gold", onClick: () => {
+                    setStarted(true);
+                    try {
+                        window.speechSynthesis.resume();
+                    }
+                    catch (e) { }
+                    runTurn(null);
+                } },
+                React.createElement(Ico, { d: P.mic, size: 16, color: INK }),
+                " Start the conversation"),
+            React.createElement("p", { style: { fontSize: 11, color: "#6E8480", marginTop: 20 } }, "Your browser will ask for microphone access."))) : (React.createElement("div", { style: { flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "20px 24px" } },
+            React.createElement("div", { style: { flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 } },
+                React.createElement("div", { className: "fadeUp", key: botLine, style: { textAlign: "center", maxWidth: 340, margin: "0 auto" } },
+                    React.createElement("span", { className: "mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: ".2em", color: GOLD } }, "TravelSense"),
+                    React.createElement("p", { className: "disp", style: { fontSize: 21, lineHeight: 1.45, color: PAPER, marginTop: 12 } }, botLine)),
+                summary && React.createElement("div", { style: { maxWidth: 340, margin: "0 auto", width: "100%" } },
+                    React.createElement(SummaryCard, { items: summary, dark: true }))),
+            React.createElement("div", { style: { display: "flex", justifyContent: "center", padding: "12px 0" } },
+                React.createElement(Orb, { state: adv.busy ? "thinking" : ui, onTap: tap, disabled: adv.busy || adv.done })),
+            React.createElement("div", { style: { minHeight: 74, display: "flex", flexDirection: "column", justifyContent: "flex-end" } },
+                adv.busyNote ? (React.createElement("div", { style: { marginBottom: 10, padding: "9px 14px", borderRadius: 12, fontSize: 12, textAlign: "center",
+                        background: "rgba(227,166,62,.13)", color: GOLD } }, adv.busyNote)) : thinkingStatus ? (React.createElement("div", { key: thinkingStatus, className: "fadeUp", style: { marginBottom: 10, fontSize: 12,
+                        textAlign: "center", color: "#7E9490" } }, thinkingStatus)) : null,
+                error && !adv.busyNote && (React.createElement("div", { style: { marginBottom: 10, padding: "10px 14px", borderRadius: 12, fontSize: 12, textAlign: "center",
+                        background: "rgba(232,97,61,.14)", color: "#F0A88F" } }, error)),
+                (interim || userLine) && (React.createElement("div", { style: { textAlign: "center" } },
+                    React.createElement("span", { className: "mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: ".2em", color: "#6E8480" } }, "You"),
+                    React.createElement("p", { style: { fontSize: 14, marginTop: 6, lineHeight: 1.5, color: interim ? "#9AB0AB" : "#B9C7C3",
+                            fontStyle: interim ? "italic" : "normal" } }, interim || userLine))))))));
+}
+/* ================= text ================= */
+function TextScreen(props) {
+    const { onBack } = props;
+    const [msgs, setMsgs] = useState([]);
+    const [suggest, setSuggest] = useState([]);
+    const [val, setVal] = useState("");
+    const endRef = useRef(null), startedRef = useRef(false);
+    const adv = useAdvisor({ ...props, mode: "text" });
+    const thinkingStatus = useRotatingStatus(adv.busy, 1700);
+    useEffect(() => {
+        if (endRef.current && endRef.current.scrollIntoView)
+            endRef.current.scrollIntoView({ behavior: "smooth" });
+    }, [msgs, adv.busy]);
+    useEffect(() => {
+        if (startedRef.current)
+            return;
+        startedRef.current = true;
+        go(null);
+    }, []);
+    async function go(text) {
+        setSuggest([]);
+        const res = await adv.step(text, async (reply, sum, suggestions) => {
+            setMsgs(m => {
+                const next = [...m];
+                if (sum)
+                    next.push({ from: "summary", items: sum });
+                next.push({ from: "bot", text: reply });
+                return next;
+            });
+            setSuggest(suggestions || []);
+        });
+        if (res.finished)
+            setSuggest([]);
+    }
+    function send(text) {
+        const t = (text || "").trim();
+        if (!t || adv.busy || adv.done)
+            return;
+        setMsgs(m => [...m, { from: "user", text: t }]);
+        setVal("");
+        go(t);
+    }
+    const Avatar = () => (React.createElement("div", { style: { width: 30, height: 30, borderRadius: "50%", background: INK, display: "flex",
+            alignItems: "center", justifyContent: "center", flexShrink: 0 } },
+        React.createElement(Ico, { d: P.compass, size: 14, color: GOLD })));
+    return (React.createElement("div", { style: { minHeight: "100vh", background: PAPER_DIM, display: "flex", flexDirection: "column" } },
+        React.createElement(Header, { onBack: onBack, subtitle: adv.done ? "Building your matches" : adv.busy ? "Typing..." : "Chat consultation" }),
+        React.createElement(Bar, { pct: adv.pct }),
+        React.createElement("div", { className: "scroll", style: { flex: 1, padding: "20px", display: "flex", flexDirection: "column", gap: 12 } },
+            msgs.map((m, i) => (m.from === "summary" ? (React.createElement("div", { key: i, style: { margin: "4px 0" } },
+                React.createElement(SummaryCard, { items: m.items }))) : (React.createElement("div", { key: i, className: "fadeUp", style: { display: "flex", gap: 8,
+                    justifyContent: m.from === "user" ? "flex-end" : "flex-start" } },
+                m.from === "bot" && React.createElement(Avatar, null),
+                React.createElement("div", { style: { maxWidth: "78%", padding: "11px 15px", borderRadius: 18, fontSize: 14, lineHeight: 1.55,
+                        background: m.from === "user" ? TEAL : "#fff", color: m.from === "user" ? "#fff" : TEXT,
+                        borderBottomRightRadius: m.from === "user" ? 4 : 18,
+                        borderBottomLeftRadius: m.from === "user" ? 18 : 4,
+                        boxShadow: "0 1px 2px rgba(0,0,0,.06)" } }, m.text))))),
+            adv.busy && (React.createElement("div", { className: "fadeUp", style: { display: "flex", gap: 8, alignItems: "center" } },
+                React.createElement(Avatar, null),
+                React.createElement("div", { style: { padding: "13px 16px", borderRadius: 18, borderBottomLeftRadius: 4, background: "#fff",
+                        display: "flex", gap: 5, boxShadow: "0 1px 2px rgba(0,0,0,.06)" } }, [0, 1, 2].map(i => React.createElement("div", { key: i, className: "tdot", style: { width: 6, height: 6, borderRadius: "50%",
+                        background: "#a8b8b4", animationDelay: `${i * .15}s` } }))),
+                thinkingStatus && (React.createElement("span", { key: thinkingStatus, className: "fadeUp", style: { fontSize: 11.5, color: "#8b9a96" } }, thinkingStatus)))),
+            React.createElement("div", { ref: endRef })),
+        !adv.done && (React.createElement("div", { style: { padding: "14px 20px 18px", background: PAPER_DIM, borderTop: "1px solid #e3d9c0" } },
+            adv.busyNote && (React.createElement("div", { style: { marginBottom: 10, padding: "9px 14px", borderRadius: 12, fontSize: 12, textAlign: "center",
+                    background: "rgba(227,166,62,.16)", color: "#8A6118" } }, adv.busyNote)),
+            adv.err && !adv.busyNote && (React.createElement("div", { style: { marginBottom: 10, padding: "10px 14px", borderRadius: 12, fontSize: 12, textAlign: "center",
+                    background: "rgba(232,97,61,.14)", color: "#B4543A" } }, adv.err)),
+            suggest.length > 0 && !adv.busy && (React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 } }, suggest.map(o => React.createElement(Chip, { key: o, label: o, small: true, on: false, onClick: () => send(o) })))),
+            React.createElement("div", { style: { display: "flex", gap: 8 } },
+                React.createElement("input", { placeholder: "Type your answer...", value: val, disabled: adv.busy, onChange: e => setVal(e.target.value), onKeyDown: e => { if (e.key === "Enter")
+                        send(val); } }),
+                React.createElement("button", { onClick: () => send(val), disabled: adv.busy || !val.trim(), style: { width: 48, height: 48, borderRadius: 12, background: TEAL, display: "flex",
+                        alignItems: "center", justifyContent: "center", flexShrink: 0 } },
+                    React.createElement(Ico, { d: P.send, size: 17, color: "#fff" })))))));
+}
+/* ================= generating ================= */
+function GeneratingScreen({ slots, ctx, onReady }) {
+    const [busy, setBusy] = useState(false);
+    const [failed, setFailed] = useState("");
+    const status = useRotatingStatus(!failed, 1800);
+    const ranRef = useRef(false);
+    useEffect(() => {
+        if (ranRef.current)
+            return;
+        ranRef.current = true;
+        (async () => {
+            try {
+                const picks = buildPicks(slots, ctx);
+                const reasons = await generateReasons(picks, slots, ctx, () => setBusy(true));
+                onReady({ picks, reasons });
+            }
+            catch (e) {
+                setFailed(String((e && e.message) || e).slice(0, 180));
+            }
+        })();
+    }, []);
+    if (failed) {
+        return (React.createElement("div", { style: { minHeight: "100vh", background: INK, display: "flex", flexDirection: "column",
+                alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center" } },
+            React.createElement(Ico, { d: P.alert, size: 26, color: GOLD }),
+            React.createElement("h2", { className: "disp", style: { fontSize: 20, fontWeight: 600, color: PAPER, margin: "14px 0 10px" } }, "Couldn't finish building your recommendations"),
+            React.createElement("p", { style: { fontSize: 13.5, lineHeight: 1.6, color: "#B9C7C3", maxWidth: 300, margin: "0 0 22px" } }, failed),
+            React.createElement("button", { className: "btn-gold", onClick: () => {
+                    ranRef.current = false;
+                    setFailed("");
+                    const picks = buildPicks(slots, ctx);
+                    generateReasons(picks, slots, ctx, () => { }).then(reasons => onReady({ picks, reasons }))
+                        .catch(e => setFailed(String((e && e.message) || e).slice(0, 180)));
+                } },
+                React.createElement(Ico, { d: P.reset, size: 15, color: INK }),
+                " Try again")));
+    }
+    return (React.createElement("div", { style: { minHeight: "100vh", background: INK, display: "flex", flexDirection: "column",
+            alignItems: "center", justifyContent: "center", padding: 28 } },
+        React.createElement("div", { className: "spinS", style: { width: 64, height: 64, borderRadius: "50%", border: `2px dashed ${GOLD}`,
+                display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 26 } },
+            React.createElement(Ico, { d: P.compass, size: 26, color: GOLD })),
+        React.createElement("p", { key: status, className: "disp fadeUp", style: { fontSize: 18, color: PAPER, textAlign: "center",
+                maxWidth: 300, lineHeight: 1.5, minHeight: 52 } }, status),
+        busy && (React.createElement("p", { style: { fontSize: 12, color: GOLD, marginTop: 10, textAlign: "center" } }, "Claude's busy \u2014 retrying automatically...")),
+        React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 18 } }, STATUS_MESSAGES.map((m, i) => (React.createElement("div", { key: i, style: { width: 5, height: 5, borderRadius: "50%",
+                background: m === status ? GOLD : "rgba(255,255,255,.18)", transition: "background .4s" } }))))));
+}
+/* ================= affiliate button row ================= */
+const AffiliateRow = ({ dest, keys, columns = 3 }) => (React.createElement("div", { style: { display: "grid", gridTemplateColumns: `repeat(${columns},1fr)`, gap: 8 } }, keys.map(k => {
+    const a = AFFILIATES[k];
+    return (React.createElement("a", { key: k, href: a.build(dest), target: "_blank", rel: "noreferrer", "data-affiliate": k, style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 5, padding: "12px 4px",
+            borderRadius: 12, border: `2px solid ${LINE}`, background: "#fff" } },
+        React.createElement(Ico, { d: a.icon, size: 16, color: TEAL }),
+        React.createElement("span", { style: { fontSize: 10.5, fontWeight: 600, color: TEXT, textAlign: "center" } }, a.label)));
+})));
+/* ================= recommendation card ================= */
+function PickCard({ pick, slots, reasons, onOpen }) {
+    const d = pick.dest;
+    const c = estimateCost(d, slots);
+    const badge = { overall: { bg: TEAL, fg: "#fff" }, value: { bg: GOLD, fg: INK }, gem: { bg: CORAL, fg: "#fff" } }[pick.key];
+    const stat = (icon, label, val) => (React.createElement("div", { style: { display: "flex", alignItems: "flex-start", gap: 7 } },
+        React.createElement(Ico, { d: icon, size: 13, color: MUTED }),
+        React.createElement("div", null,
+            React.createElement("div", { className: "mono", style: { fontSize: 8.5, textTransform: "uppercase", letterSpacing: ".08em", color: "#9a9078" } }, label),
+            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 600, color: TEXT, marginTop: 1 } }, val))));
+    return (React.createElement("div", { className: "fadeUp", style: { borderRadius: 22, overflow: "hidden", background: "#fff",
+            boxShadow: "0 6px 24px rgba(16,40,42,.12)" } },
+        React.createElement("div", { style: { position: "relative", padding: "22px 22px 26px",
+                background: `linear-gradient(135deg, ${d.gradient[0]}, ${d.gradient[1]})` } },
+            React.createElement("span", { style: { display: "inline-block", padding: "5px 11px", borderRadius: 999, fontSize: 10.5,
+                    fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase",
+                    background: badge.bg, color: badge.fg, marginBottom: 10 } }, pick.label),
+            React.createElement("h3", { className: "disp", style: { fontSize: 28, fontWeight: 600, color: "#fff", margin: "0" } }, d.name),
+            React.createElement("p", { style: { fontSize: 13.5, color: "rgba(255,255,255,.85)", margin: "2px 0 0" } }, d.country),
+            React.createElement("p", { style: { fontSize: 12.5, color: "rgba(255,255,255,.92)", margin: "9px 0 0", fontStyle: "italic" } }, pick.note)),
+        React.createElement("div", { style: { padding: "18px 22px 0" } },
+            React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 8, marginBottom: 4 } },
+                React.createElement("span", { className: "disp", style: { fontSize: 24, fontWeight: 600, color: INK } }, costRange(c)),
+                React.createElement("span", { style: { fontSize: 12, color: MUTED } }, "est. total")),
+            React.createElement("p", { style: { fontSize: 11.5, color: "#9a9078", margin: "0 0 16px" } },
+                c.people,
+                " ",
+                c.people === 1 ? "traveller" : "travellers",
+                " \u00B7 ",
+                c.nights,
+                " nights \u00B7 ",
+                money(c.perPerson),
+                " per person"),
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 } },
+                stat(P.cal, "Best time", d.bestMonths.split(" and ")[0]),
+                stat(P.clock, "Trip length", d.tripLength),
+                stat(P.plane, "Flights", `${d.flight[0]}–${d.flight[1]} pp`),
+                stat(P.hotel, "Stay / night", `${d.hotelNight[0]}–${d.hotelNight[1]}`))),
+        React.createElement("div", { style: { padding: "0 22px" } },
+            React.createElement("div", { style: { background: PAPER, borderRadius: 14, padding: "14px 16px" } },
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, marginBottom: 10 } },
+                    React.createElement(Ico, { d: P.spark, size: 13, color: GOLD }),
+                    React.createElement("span", { className: "mono", style: { fontSize: 9.5, textTransform: "uppercase", letterSpacing: ".13em", color: MUTED } }, "Why we picked this")),
+                (reasons || []).map((r, i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 8, marginBottom: i === reasons.length - 1 ? 0 : 7 } },
+                    React.createElement("span", { style: { color: GOLD, fontSize: 13, lineHeight: 1.5 } }, "\u2022"),
+                    React.createElement("span", { style: { fontSize: 13, lineHeight: 1.55, color: TEXT } }, r)))))),
+        React.createElement("div", { style: { padding: "16px 22px 8px" } },
+            React.createElement(AffiliateRow, { dest: d, keys: ["flights", "hotels", "cars"] })),
+        React.createElement("div", { style: { padding: "6px 22px 20px" } },
+            React.createElement("button", { onClick: () => onOpen(pick), style: { width: "100%", padding: "13px", borderRadius: 12, background: INK, color: PAPER,
+                    fontWeight: 600, fontSize: 13.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
+                "See the full trip ",
+                React.createElement(Ico, { d: P.chevR, size: 15, color: PAPER })))));
+}
+/* ================= results ================= */
+function ResultsScreen({ user, slots, ctx, result, onRefine, onOpen, onRestart, refining }) {
+    const first = user.name.split(" ")[0];
+    const { picks, reasons } = result;
+    const [showRefine, setShowRefine] = useState(false);
+    return (React.createElement("div", { className: "scroll", style: { minHeight: "100vh", background: PAPER } },
+        React.createElement("div", { style: { padding: "30px 24px 24px", textAlign: "center", background: INK } },
+            React.createElement(Ico, { d: P.shield, size: 22, color: GOLD }),
+            React.createElement("h1", { className: "disp", style: { fontSize: 23, fontWeight: 600, color: PAPER, margin: "8px 0 0" } },
+                "Three options, ",
+                first),
+            React.createElement("p", { style: { fontSize: 13, color: "#B9C7C3", margin: "6px auto 0", maxWidth: 290, lineHeight: 1.55 } }, "Chosen from what you told me \u2014 not a popularity list. Every number below is an estimate to help you decide.")),
+        React.createElement("div", { style: { padding: "20px 18px 8px", display: "flex", flexDirection: "column", gap: 20, maxWidth: 460, margin: "0 auto" } }, picks.map(p => (React.createElement(PickCard, { key: p.dest.id, pick: p, slots: slots, reasons: reasons[p.key], onOpen: onOpen })))),
+        React.createElement("div", { style: { padding: "14px 18px 30px", maxWidth: 460, margin: "0 auto" } },
+            React.createElement("button", { onClick: () => setShowRefine(v => !v), disabled: refining, style: { width: "100%", padding: "14px", borderRadius: 14, border: `2px solid ${LINE}`, background: "#fff",
+                    fontWeight: 600, fontSize: 13.5, color: TEXT, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
+                React.createElement(Ico, { d: P.sliders, size: 15, color: TEAL }),
+                refining ? "Rebuilding your recommendations..." : "Not quite right? Refine these"),
+            showRefine && !refining && (React.createElement("div", { className: "fadeUp", style: { marginTop: 12, padding: "16px", borderRadius: 14, background: "#fff",
+                    border: `1px solid ${LINE}` } },
+                React.createElement("p", { style: { fontSize: 12.5, color: MUTED, margin: "0 0 12px", lineHeight: 1.5 } }, "Pick any adjustment \u2014 I'll rework the recommendations without starting over."),
+                React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8 } }, REFINEMENTS.map(r => (React.createElement(Chip, { key: r.id, label: r.label, small: true, on: false, onClick: () => { setShowRefine(false); onRefine(r); } })))))),
+            React.createElement("button", { onClick: onRestart, style: { width: "100%", marginTop: 12, padding: "13px", borderRadius: 14, background: "transparent",
+                    fontWeight: 600, fontSize: 13, color: MUTED, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
+                React.createElement(Ico, { d: P.reset, size: 14, color: MUTED }),
+                " Start a new search"),
+            React.createElement("p", { style: { textAlign: "center", fontSize: 11, color: "#9a9078", marginTop: 18, lineHeight: 1.6 } }, "TravelSense helps you discover the right trip. Booking happens on our partners' sites."))));
+}
+/* ================= destination detail ================= */
+function Section({ icon, title, children }) {
+    return (React.createElement("div", { style: { marginBottom: 26 } },
+        React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 11 } },
+            React.createElement(Ico, { d: icon, size: 15, color: TEAL }),
+            React.createElement("h3", { className: "disp", style: { fontSize: 17, fontWeight: 600, color: INK, margin: 0 } }, title)),
+        children));
+}
+const Bullets = ({ items, accent }) => (React.createElement("div", null, items.map((t, i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 9, marginBottom: i === items.length - 1 ? 0 : 8 } },
+    React.createElement("span", { style: { color: accent || GOLD, fontSize: 13, lineHeight: 1.6 } }, "\u2022"),
+    React.createElement("span", { style: { fontSize: 13.5, lineHeight: 1.6, color: TEXT } }, t))))));
+function DetailScreen({ pick, slots, reasons, onBack }) {
+    const d = pick.dest;
+    const c = estimateCost(d, slots);
+    return (React.createElement("div", { className: "scroll", style: { minHeight: "100vh", background: PAPER } },
+        React.createElement("div", { style: { position: "relative", padding: "20px 22px 30px",
+                background: `linear-gradient(135deg, ${d.gradient[0]}, ${d.gradient[1]})` } },
+            React.createElement("button", { onClick: onBack, style: { marginBottom: 18, display: "flex", alignItems: "center", gap: 6,
+                    color: "#fff", fontSize: 13, fontWeight: 600 } },
+                React.createElement(Ico, { d: P.arrowL, size: 17, color: "#fff" }),
+                " Back to options"),
+            React.createElement("span", { style: { display: "inline-block", padding: "5px 11px", borderRadius: 999, fontSize: 10.5, fontWeight: 700,
+                    letterSpacing: ".06em", textTransform: "uppercase", background: "rgba(255,255,255,.22)", color: "#fff",
+                    marginBottom: 10 } }, pick.label),
+            React.createElement("h1", { className: "disp", style: { fontSize: 32, fontWeight: 600, color: "#fff", margin: 0 } }, d.name),
+            React.createElement("p", { style: { fontSize: 14, color: "rgba(255,255,255,.86)", margin: "3px 0 0" } }, d.country),
+            React.createElement("p", { style: { fontSize: 13.5, color: "rgba(255,255,255,.94)", margin: "12px 0 0", lineHeight: 1.55, maxWidth: 340 } }, d.blurb)),
+        React.createElement("div", { style: { padding: "22px 22px 40px", maxWidth: 460, margin: "0 auto" } },
+            React.createElement("div", { style: { background: "#fff", borderRadius: 16, padding: "16px 18px", marginBottom: 24,
+                    border: `1px solid ${LINE}` } },
+                React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 8 } },
+                    React.createElement("span", { className: "disp", style: { fontSize: 26, fontWeight: 600, color: INK } }, costRange(c)),
+                    React.createElement("span", { style: { fontSize: 12, color: MUTED } }, "estimated total")),
+                React.createElement("p", { style: { fontSize: 11.5, color: "#9a9078", margin: "3px 0 14px" } },
+                    c.people,
+                    " ",
+                    c.people === 1 ? "traveller" : "travellers",
+                    " \u00B7 ",
+                    c.nights,
+                    " nights \u00B7 ",
+                    c.rooms,
+                    " ",
+                    c.rooms === 1 ? "room" : "rooms"),
+                [["Flights", `${money(c.flights)}`, c.flightPP + " per person"],
+                    ["Lodging", `${money(c.lodging)}`, c.hotelNight + " per night"],
+                    ["Food, transport & activities", `${money(c.onGround)}`, `about ${money(d.dailyPP)} per person per day`]]
+                    .map(([label, val, sub]) => (React.createElement("div", { key: label, style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start",
+                        paddingTop: 9, borderTop: `1px solid ${PAPER_DIM}`, marginTop: 9 } },
+                    React.createElement("div", null,
+                        React.createElement("div", { style: { fontSize: 13, fontWeight: 600, color: TEXT } }, label),
+                        React.createElement("div", { style: { fontSize: 11, color: "#9a9078", marginTop: 1 } }, sub)),
+                    React.createElement("span", { className: "mono", style: { fontSize: 13, fontWeight: 700, color: INK } }, val))))),
+            React.createElement(Section, { icon: P.spark, title: "Why it matches you" },
+                React.createElement(Bullets, { items: reasons || [] })),
+            React.createElement(Section, { icon: P.pin, title: "Top attractions" },
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 11 } }, d.attractions.map(([name, note]) => (React.createElement("div", { key: name, style: { background: "#fff", borderRadius: 12, padding: "12px 14px",
+                        border: `1px solid ${LINE}` } },
+                    React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, color: INK } }, name),
+                    React.createElement("div", { style: { fontSize: 12.5, color: MUTED, marginTop: 3, lineHeight: 1.5 } }, note)))))),
+            React.createElement(Section, { icon: P.route, title: `Suggested ${d.itinerary.length}-day plan` },
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 0 } }, d.itinerary.map(([title, detail], i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 12, paddingBottom: i === d.itinerary.length - 1 ? 0 : 14 } },
+                    React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 } },
+                        React.createElement("div", { className: "mono", style: { width: 26, height: 26, borderRadius: "50%", background: INK, color: GOLD,
+                                fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" } }, i + 1),
+                        i < d.itinerary.length - 1 && React.createElement("div", { style: { width: 2, flex: 1, background: LINE, marginTop: 4, minHeight: 18 } })),
+                    React.createElement("div", { style: { paddingTop: 3 } },
+                        React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, color: INK } }, title),
+                        React.createElement("div", { style: { fontSize: 12.5, color: MUTED, marginTop: 2, lineHeight: 1.5 } }, detail))))))),
+            React.createElement(Section, { icon: P.fork, title: "Food worth planning around" },
+                React.createElement(Bullets, { items: d.food })),
+            React.createElement(Section, { icon: P.sun, title: "Weather & timing" },
+                React.createElement("p", { style: { fontSize: 13.5, lineHeight: 1.6, color: TEXT, margin: "0 0 8px" } }, d.weather),
+                React.createElement("div", { style: { background: "#fff", borderRadius: 12, padding: "11px 14px", border: `1px solid ${LINE}` } },
+                    React.createElement("span", { className: "mono", style: { fontSize: 9.5, textTransform: "uppercase", letterSpacing: ".1em", color: MUTED } }, "Best months"),
+                    React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, color: INK, marginTop: 3 } }, d.bestMonths))),
+            React.createElement(Section, { icon: P.car, title: "Getting around" },
+                React.createElement("p", { style: { fontSize: 13.5, lineHeight: 1.6, color: TEXT, margin: 0 } }, d.transport)),
+            React.createElement(Section, { icon: P.bag, title: "What to pack" },
+                React.createElement(Bullets, { items: d.packing, accent: TEAL })),
+            React.createElement(Section, { icon: P.bulb, title: "Local tips" },
+                React.createElement(Bullets, { items: d.tips, accent: CORAL })),
+            React.createElement(Section, { icon: P.wallet, title: "Book it yourself" },
+                React.createElement("p", { style: { fontSize: 12.5, color: MUTED, margin: "0 0 12px", lineHeight: 1.55 } },
+                    "We don't take bookings \u2014 these open the search already filled in for ",
+                    d.name,
+                    "."),
+                React.createElement(AffiliateRow, { dest: d, keys: AFFILIATE_ORDER, columns: 3 })),
+            React.createElement("p", { style: { textAlign: "center", fontSize: 11, color: "#9a9078", lineHeight: 1.6, marginTop: 6 } }, "Costs are directional estimates for planning, not quotes."))));
+}
+/* ================= app shell ================= */
+function App() {
+    const [screen, setScreen] = useState("signup");
+    const [user, setUser] = useState(null);
+    const [interests, setInterests] = useState([]);
+    const [history, setHistory] = useState({ countries: [], states: [], cities: [] });
+    const [returnOk, setReturnOk] = useState([]);
+    const [returnWhy, setReturnWhy] = useState("");
+    const [slots, setSlots] = useState(EMPTY_SLOTS);
+    const [result, setResult] = useState(null);
+    const [detail, setDetail] = useState(null);
+    const [refining, setRefining] = useState(false);
+    const ctx = { interests, history, returnOk, returnWhy, seed: SESSION_SEED };
+    function restart() {
+        try {
+            window.speechSynthesis.cancel();
+        }
+        catch (e) { }
+        setUser(null);
+        setInterests([]);
+        setHistory({ countries: [], states: [], cities: [] });
+        setReturnOk([]);
+        setReturnWhy("");
+        setSlots(EMPTY_SLOTS);
+        setResult(null);
+        setDetail(null);
+        setScreen("signup");
+    }
+    async function refine(r) {
+        setRefining(true);
+        const next = r.apply(slots);
+        setSlots(next);
+        const picks = buildPicks(next, ctx);
+        const reasons = await generateReasons(picks, next, ctx, () => { });
+        setResult({ picks, reasons });
+        setRefining(false);
+        if (window.scrollTo)
+            window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    return (React.createElement("div", { className: "shell" },
+        screen === "signup" && React.createElement(SignUpScreen, { onDone: u => { setUser(u); setScreen("welcome"); } }),
+        screen === "welcome" && user && React.createElement(WelcomeScreen, { user: user, onContinue: () => setScreen("interests") }),
+        screen === "interests" && (React.createElement(InterestsScreen, { onBack: () => setScreen("welcome"), onContinue: s => { setInterests(s); setScreen("history"); } })),
+        screen === "history" && (React.createElement(HistoryScreen, { onBack: () => setScreen("interests"), onContinue: ({ history: h, returnOk: ro, returnWhy: rw }) => {
+                setHistory(h);
+                setReturnOk(ro);
+                setReturnWhy(rw);
+                setScreen("mode");
+            } })),
+        screen === "mode" && user && (React.createElement(ModeScreen, { user: user, onBack: () => setScreen("history"), onPick: m => setScreen(m === "voice" ? "voice" : "text") })),
+        screen === "voice" && user && (React.createElement(VoiceScreen, { user: user, interests: interests, history: history, returnOk: returnOk, returnWhy: returnWhy, onBack: () => setScreen("mode"), onComplete: s => { setSlots(s); setScreen("generating"); } })),
+        screen === "text" && user && (React.createElement(TextScreen, { user: user, interests: interests, history: history, returnOk: returnOk, returnWhy: returnWhy, onBack: () => setScreen("mode"), onComplete: s => { setSlots(s); setScreen("generating"); } })),
+        screen === "generating" && (React.createElement(GeneratingScreen, { slots: slots, ctx: ctx, onReady: r => { setResult(r); setScreen("results"); } })),
+        screen === "results" && result && user && (React.createElement(ResultsScreen, { user: user, slots: slots, ctx: ctx, result: result, refining: refining, onRefine: refine, onRestart: restart, onOpen: p => { setDetail(p); setScreen("detail"); if (window.scrollTo)
+                window.scrollTo({ top: 0 }); } })),
+        screen === "detail" && detail && result && (React.createElement(DetailScreen, { pick: detail, slots: slots, reasons: result.reasons[detail.key], onBack: () => { setScreen("results"); if (window.scrollTo)
+                window.scrollTo({ top: 0 }); } }))));
+}
+
+</script>
+
+<script>
+(function boot(attempt){
+  attempt=attempt||0;
+  if(typeof React==='undefined'||typeof ReactDOM==='undefined'){
+    if(attempt>60){
+      window.__tsError('Could not load React','The app pulls React from a CDN and the request did not complete. Check the connection and reload.');
+      return;
+    }
+    return setTimeout(function(){boot(attempt+1);},100);
+  }
+  try{
+    if(typeof App!=='function'){window.__tsError('App failed to initialize','The application script did not finish running.');return;}
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+    window.__tsBooted=true;
+    var b=document.getElementById('boot');
+    if(b) b.style.display='none';
+  }catch(err){
+    window.__tsError('App failed to start','Error: <code>'+(err&&err.message?err.message:String(err))+'</code>');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# TravelSense — flat repository layout
+#
+# Every file sits at the root of the repo. No folders required, which means
+# this works with GitHub's mobile/web uploader (it cannot create folders).
+#
+#   index.html      -> served at /
+#   chat.js         -> /.netlify/functions/chat
+#   hello.js        -> /.netlify/functions/hello
+#   health.txt      -> /health.txt
+
+[build]
+  # The repo root is the site.
+  publish = "."
+
+  # No build step. A real no-op command is used rather than an empty string,
+  # because an empty command can fail the build.
+  command = "echo 'No build step required'"
+
+[build.environment]
+  # chat.js uses global fetch, which requires Node 18 or newer.
+  NODE_VERSION = "20"
+
+[functions]
+  # Functions also live at the repo root, so every .js file here becomes
+  # a function. Only chat.js and hello.js exist, which is intended.
+  directory = "."
+  node_bundler = "esbuild"
